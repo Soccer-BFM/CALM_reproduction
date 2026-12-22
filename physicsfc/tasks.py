@@ -22,11 +22,10 @@ SKILLS = {
 }
 
 
-def validate_motion_path(path):
-    """Check the same paths and weights as PhysicsFC's Poselib motion loader."""
-    path = Path(path).resolve()
+def motion_clip_paths(path):
+    """Resolve and check the clips and weights used by PhysicsFC's motion loader."""
     if path.suffix == ".npy" and path.is_file():
-        return path
+        return [path]
     if path.suffix != ".yaml" or not path.is_file():
         raise ValueError(f"Expected a Poselib .npy clip or a .yaml motion manifest: {path}")
     with path.open() as source:
@@ -34,6 +33,7 @@ def validate_motion_path(path):
     motions = manifest.get("motions") if isinstance(manifest, dict) else None
     if not isinstance(motions, list) or not motions:
         raise ValueError(f"Motion manifest has no clips: {path}")
+    clips = []
     unavailable = []
     for entry in motions:
         if not isinstance(entry, dict) or not isinstance(entry.get("file"), str):
@@ -42,12 +42,19 @@ def validate_motion_path(path):
         if not isinstance(weight, (int, float)) or not isfinite(weight) or weight < 0:
             raise ValueError(f"Invalid weight for {entry['file']} in {path}")
         clip = path.parent / entry["file"]
+        clips.append(clip)
         if clip.suffix != ".npy" or not clip.is_file():
             unavailable.append(clip)
     if unavailable:
         raise ValueError(f"{len(unavailable)} missing or incompatible motion clips in {path}, including {unavailable[0]}")
     if not any(entry["weight"] > 0 for entry in motions):
         raise ValueError(f"Motion manifest has no positive clip weights: {path}")
+    return clips
+
+
+def validate_motion_path(path):
+    path = Path(path).resolve()
+    motion_clip_paths(path)
     return path
 
 

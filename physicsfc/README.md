@@ -58,6 +58,20 @@ from the source before using these motions as time-based references.
 
 ## Verify or record
 
+Check the original reference motions before training. The inspection checks every
+clip against the AMP skeleton and reports its native FPS, frame count, and root
+height range. Use trusted Poselib files because the upstream format uses NumPy
+object arrays. With an output directory, the same command replays poses offscreen
+through UniLab using the original model and recorded cadence.
+
+```sh
+MUJOCO_GL=egl python -m physicsfc.inspect_amp --motion blackhole/motions/soccer_90.yaml \
+  --clip 1 --output-dir playback/soccer_reference
+```
+
+Repeat `--clip` for selected manifest rows, omit it to record all clips, or omit
+`--output-dir` to inspect the data without opening a simulator.
+
 From the project root, set `MOTION` to a Poselib motion or weighted manifest.
 For interface checks, the AMP running clip in NVlabs/CALM is compatible with the
 original skeleton.
