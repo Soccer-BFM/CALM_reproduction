@@ -53,7 +53,7 @@ class IsaacLabPhysics(SceneState):
                     max_depenetration_velocity=px.get("max_depenetration_velocity", 10.0),
                 ),
                 articulation_props=sim.ArticulationRootPropertiesCfg(
-                    enabled_self_collisions=True,
+                    enabled_self_collisions=task._get_humanoid_collision_filter() <= 0,
                     solver_position_iteration_count=px.get("num_position_iterations", 4),
                     solver_velocity_iteration_count=px.get("num_velocity_iterations", 0),
                 ),

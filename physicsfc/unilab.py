@@ -111,6 +111,11 @@ class UniLabPhysics(SceneState):
             friction=f'{plane["dynamicFriction"]} 0.005 0.0001', condim="3", rgba=".19 .28 .22 1",
         )
         self.character.set("pos", "0 0 0.89")
+        if task._get_humanoid_collision_filter() > 0:
+            # Character geoms collide with the floor and ball (type 1).
+            for geom in self.character.iter("geom"):
+                geom.set("contype", "2")
+                geom.set("conaffinity", "1")
         actuators = self.xml.find("actuator")
         actuators.clear()
         joints = {element.attrib["name"]: element for element in self.character.iter("joint")}

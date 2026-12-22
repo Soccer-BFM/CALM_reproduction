@@ -24,7 +24,8 @@ Isaac Lab builds a USD articulation from the original MJCF and preserves link an
 action ordering explicitly. UniLab registers the tasks as `TorchEnv` environments on
 the MuJoCo backend. It converts spherical joint coordinates to and from MuJoCo's
 three hinges and uses a smaller physics step at the same control frequency. Contact
-and ball damping differ between the two physics solvers. Use task-specific metrics
+between links of the same character is disabled as in the Isaac Gym task. Contact
+response and ball damping differ between the two physics solvers. Use task-specific metrics
 to compare playing performance across the two backends.
 
 ## Motion data and checkpoints
