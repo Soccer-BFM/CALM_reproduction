@@ -84,9 +84,9 @@ class IsaacLabPhysics(SceneState):
             ball = self.ball
             cfg.ball = RigidObjectCfg(
                 prim_path="{ENV_REGEX_NS}/Ball",
-                init_state=RigidObjectCfg.InitialStateCfg(pos=(0.0, 0.0, 0.11)),
+                init_state=RigidObjectCfg.InitialStateCfg(pos=(0.0, 0.0, ball.radius)),
                 spawn=sim.SphereCfg(
-                    radius=0.11, activate_contact_sensors=True,
+                    radius=ball.radius, activate_contact_sensors=True,
                     mass_props=sim.MassPropertiesCfg(mass=ball.mass),
                     rigid_props=sim.RigidBodyPropertiesCfg(
                         linear_damping=ball.linear_damping, angular_damping=ball.angular_damping,

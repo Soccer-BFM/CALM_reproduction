@@ -27,6 +27,7 @@ class Ball:
     restitution: float
     linear_damping: float
     angular_damping: float
+    radius: float = 0.11
 
 
 # Slot order matches the pre-existing skill observation and reset functions.
@@ -61,7 +62,7 @@ class SceneState:
         self.roots[..., 6] = 1.0
         self.roots[:, 0, 2] = 0.89
         if self.ball:
-            self.roots[:, self.ball.slot, 2] = 0.11
+            self.roots[:, self.ball.slot, 2] = self.ball.radius
         self.bodies = torch.zeros((self.num_envs, len(self.body_names), 13), device=self.device)
         self.joint_pos = torch.zeros((self.num_envs, len(self.joints)), device=self.device)
         self.joint_vel = torch.zeros_like(self.joint_pos)

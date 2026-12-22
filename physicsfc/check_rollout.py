@@ -9,6 +9,25 @@ from .rollout import open_rollout
 from .tasks import SKILLS
 
 
+def verify_ball_damping(task):
+    physics = task.physics
+    ball = physics.ball
+    roots = physics.roots[:, ball.slot]
+    # Keep the ball clear of the floor and character for the full probe.
+    roots[:] = roots.new_tensor([3, 0, 15, 0, 0, 0, 1, 6, 0, 0, 0, 0, 12])
+    rows = torch.arange(task.num_envs, device=task.device)
+    physics.write_actor_roots(rows * physics.roots.shape[1] + ball.slot)
+    intervals = round(1 / task.sim_params.dt)
+    duration = intervals * task.sim_params.dt
+    physics.step(intervals)
+    physics.refresh()
+    if roots[:, 2].min() <= ball.radius:
+        raise RuntimeError("Ball hit the floor during the free-flight damping check")
+    retained = roots[:, (7, 12)] / roots.new_tensor([6, 12])
+    expected = (-duration * roots.new_tensor([ball.linear_damping, ball.angular_damping])).exp()
+    torch.testing.assert_close(retained, expected.expand_as(retained), atol=2e-3, rtol=0)
+
+
 def verify(env, steps):
     task = env.task
     env.reset()
@@ -44,6 +63,8 @@ def verify(env, steps):
             raise RuntimeError("Selected reset changed an unrelated episode counter")
         if not torch.equal(task.physics.roots[1:], other_roots):
             raise RuntimeError("Selected reset changed unrelated actor state")
+    if task.physics.ball:
+        verify_ball_damping(task)
     print(f"PASS {steps} steps, obs={task.num_obs}, actions={task.num_actions}, AMP={task.get_num_amp_obs()}", flush=True)
 
 

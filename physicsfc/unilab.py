@@ -16,6 +16,7 @@ from unilab.base.base import EnvCfg
 from unilab.base.scene import SceneCfg
 from unilab.base.torch_env import TorchEnv
 from unisim.backend.base import TensorIOSpec
+from unisim.dr.types import RESET_TERM_DOF_DAMPING, TensorResetRandomizationPayload
 
 from .scene import SceneState, wxyz_to_xyzw, xyzw_to_wxyz
 from .tasks import SKILLS, load_task_config, make_task
@@ -71,7 +72,8 @@ class UniLabPhysics(SceneState):
                 device=self.device,
             ))
             rows = torch.arange(self.num_envs, device=self.device)
-            self._write_state(rows)
+            ball_damping = self._ball_damping_payload() if self.ball else None
+            self._write_state(rows, randomization=ball_damping)
             self.refresh()
         except BaseException:
             self.close()
@@ -129,11 +131,10 @@ class UniLabPhysics(SceneState):
             else:
                 ET.SubElement(actuators, "motor", **common, ctrllimited="false", gear="1")
         if self.ball:
-            ball = ET.SubElement(world, "body", name="soccer_ball", pos="0 0 0.11")
-            # A MuJoCo free joint uses one damping coefficient for all axes.
-            ET.SubElement(ball, "joint", type="free", name="soccer_ball_free", damping=str(self.ball.linear_damping))
+            ball = ET.SubElement(world, "body", name="soccer_ball", pos=f"0 0 {self.ball.radius}")
+            ET.SubElement(ball, "freejoint", name="soccer_ball_free")
             ET.SubElement(
-                ball, "geom", name="soccer_ball", type="sphere", size="0.11", mass=str(self.ball.mass),
+                ball, "geom", name="soccer_ball", type="sphere", size=str(self.ball.radius), mass=str(self.ball.mass),
                 friction=f"{self.ball.friction} 0.005 0.005", condim="6", priority="1", solref="0.015 0.14",
                 rgba=".94 .9 .76 1",
             )
@@ -144,6 +145,19 @@ class UniLabPhysics(SceneState):
             # body2 receives the MuJoCo contact force in world coordinates.
             ET.SubElement(sensors, "contact", name=f"contact_{name}", body2=name, data="force", reduce="netforce")
         ET.ElementTree(self.xml).write(self.model_file)
+
+    def _ball_damping_payload(self):
+        ball = self.ball
+        dofs = self._root_layouts[ball.slot].qvel_indices
+        defaults = self.backend.get_reset_term_default(RESET_TERM_DOF_DAMPING)
+        damping = torch.as_tensor(defaults, device=self.device, dtype=torch.float32)
+        damping = damping.expand(self.num_envs, -1).clone()
+        # PhysX damps velocities at rates in s^-1. MuJoCo damps generalized
+        # forces, so translation scales by mass and spin by sphere inertia.
+        inertia = 0.4 * ball.mass * ball.radius ** 2
+        damping[:, dofs[:3]] = ball.mass * ball.linear_damping
+        damping[:, dofs[3:]] = inertia * ball.angular_damping
+        return TensorResetRandomizationPayload(dof_damping=damping)
 
     def refresh(self):
         data = self.io.read_state_sensors()
@@ -169,7 +183,7 @@ class UniLabPhysics(SceneState):
         if self.ball:
             self.ball_contact_forces.copy_(data[self._contact_sensors[-1]])
 
-    def _write_state(self, rows, *, slot=None, joints=False):
+    def _write_state(self, rows, *, slot=None, joints=False, randomization=None):
         if rows.numel() == 0:
             return
         data = self.io.read_state_sensors()
@@ -189,7 +203,7 @@ class UniLabPhysics(SceneState):
             velocities[:, self._triples] = local_to_hinge_velocity(hinge_angles, velocities[:, self._triples])
             qpos[:, self._joint_q] = angles
             qvel[:, self._joint_v] = velocities
-        self.io.apply_reset(rows.contiguous(), qpos, qvel)
+        self.io.apply_reset(rows.contiguous(), qpos, qvel, randomization)
 
     def write_actor_roots(self, actor_ids):
         for slot in self._root_layouts:
