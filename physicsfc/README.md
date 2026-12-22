@@ -26,7 +26,8 @@ the MuJoCo backend. It converts spherical joint coordinates to and from MuJoCo's
 three hinges and uses a smaller physics step at the same control frequency. Contact
 between links of the same character is disabled as in the Isaac Gym task. UniLab
 converts the original ball's linear and angular damping rates to separate force
-and torque coefficients. Contact response differs between the two physics solvers.
+and torque coefficients and approximates ball restitution with compliant contacts.
+Contact response differs between the two physics solvers.
 Use task-specific metrics to compare playing performance across the two backends.
 
 ## Motion data and checkpoints
@@ -86,7 +87,7 @@ python -m physicsfc.check_rollout --backend isaaclab --device cuda:0 --skill dri
 Replace `dribble` with `llc`, `move`, `trap`, or `kick` to check the other environments.
 These checks exercise contact signals, episode limits, selective reset, and finite
 observations, rewards and motion history. Ball tasks also check linear and angular
-damping during free flight.
+damping during free flight and rebound from a 0.75 m drop.
 
 For pretrained policy playback, place the official low-level and skill weights under
 `calm/calm_exp/checkpoints/`. The fixture motion supplies the environment's reference

@@ -28,6 +28,24 @@ def verify_ball_damping(task):
     torch.testing.assert_close(retained, expected.expand_as(retained), atol=2e-3, rtol=0)
 
 
+def verify_ball_rebound(task):
+    physics = task.physics
+    ball = physics.ball
+    roots = physics.roots[:, ball.slot]
+    drop_height = 0.75
+    roots[:] = roots.new_tensor([3, 0, ball.radius + drop_height, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0])
+    rows = torch.arange(task.num_envs, device=task.device)
+    physics.write_actor_roots(rows * physics.roots.shape[1] + ball.slot)
+    peak = torch.zeros_like(roots[:, 2])
+    for _ in range(round(1 / task.sim_params.dt)):
+        physics.step(1)
+        physics.refresh()
+        peak = torch.maximum(peak, torch.where(roots[:, 9] > 0, roots[:, 2] - ball.radius, 0.0))
+    restitution = (peak / drop_height).sqrt()
+    # Air damping reduces the height-based measurement by up to 0.06 at this drop height.
+    torch.testing.assert_close(restitution, torch.full_like(restitution, ball.restitution), atol=0.08, rtol=0)
+
+
 def verify(env, steps):
     task = env.task
     env.reset()
@@ -65,6 +83,7 @@ def verify(env, steps):
             raise RuntimeError("Selected reset changed unrelated actor state")
     if task.physics.ball:
         verify_ball_damping(task)
+        verify_ball_rebound(task)
     print(f"PASS {steps} steps, obs={task.num_obs}, actions={task.num_actions}, AMP={task.get_num_amp_obs()}", flush=True)
 
 

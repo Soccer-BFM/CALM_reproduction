@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from functools import partial
+from math import hypot, log, pi, sqrt
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree as ET
@@ -135,9 +136,9 @@ class UniLabPhysics(SceneState):
             ET.SubElement(ball, "freejoint", name="soccer_ball_free")
             ET.SubElement(
                 ball, "geom", name="soccer_ball", type="sphere", size=str(self.ball.radius), mass=str(self.ball.mass),
-                friction=f"{self.ball.friction} 0.005 0.005", condim="6", priority="1", solref="0.015 0.14",
                 rgba=".94 .9 .76 1",
             )
+            self._write_ball_contacts()
         sensors = self.xml.find("sensor")
         if sensors is None:
             sensors = ET.SubElement(self.xml, "sensor")
@@ -146,11 +147,33 @@ class UniLabPhysics(SceneState):
             ET.SubElement(sensors, "contact", name=f"contact_{name}", body2=name, data="force", reduce="netforce")
         ET.ElementTree(self.xml).write(self.model_file)
 
+    def _write_ball_contacts(self):
+        # Match the normal bounce using MuJoCo's direct spring and damper. A
+        # constant impedance avoids a stiffness jump as the ball penetrates.
+        # 15000 keeps the spring resolved at the 240 Hz physics step.
+        stiffness = 15000
+        log_restitution = log(self.ball.restitution)
+        damping = -2 * sqrt(stiffness) * log_restitution / hypot(pi, log_restitution)
+        # Use a separate tangential reference so an elastic ball still rolls
+        # when it hits the floor or a moving foot.
+        self.xml.find("option").set("cone", "elliptic")
+        contacts = self.xml.find("contact")
+        if contacts is None:
+            contacts = ET.SubElement(self.xml, "contact")
+        friction = self.ball.friction
+        surfaces = ["floor", *(geom.attrib["name"] for geom in self.character.iter("geom"))]
+        for surface in surfaces:
+            ET.SubElement(
+                contacts, "pair", geom1=surface, geom2="soccer_ball", condim="6",
+                friction=f"{friction} {friction} 0.005 0.005 0.005",
+                solimp="0.95 0.95 0.001", solref=f"{-stiffness} {-damping}", solreffriction="0.015 1",
+            )
+
     def _ball_damping_payload(self):
         ball = self.ball
         dofs = self._root_layouts[ball.slot].qvel_indices
         defaults = self.backend.get_reset_term_default(RESET_TERM_DOF_DAMPING)
-        damping = torch.as_tensor(defaults, device=self.device, dtype=torch.float32)
+        damping = torch.tensor(defaults, device=self.device, dtype=torch.float32)
         damping = damping.expand(self.num_envs, -1).clone()
         # PhysX damps velocities at rates in s^-1. MuJoCo damps generalized
         # forces, so translation scales by mass and spin by sphere inertia.
