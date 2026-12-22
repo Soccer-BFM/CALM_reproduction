@@ -17,6 +17,12 @@ Adversarial Latent Models, Tessler et al., 2023).
 
 &nbsp;
 
+## Isaac Lab and UniLab
+
+The [headless migration guide](physicsfc/README.md) covers Isaac Lab 2.3.2 and
+UniLab 1.7, including rollout checks, official checkpoint playback, motion inputs,
+and the local training queue. The sections below describe the original Isaac Gym version.
+
 ## Installation
 
 1. Create a Python 3.8 environment (required by Isaac Gym's prebuilt bindings) and install

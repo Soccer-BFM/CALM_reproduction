@@ -44,3 +44,8 @@ plan.md
 clean_plan.md
 readme_plan.md
 research.md
+# Local motion inputs and playback outputs
+/datasets/motphys_t2/
+/playback/
+/datasets/PhysicsFC_data_google_drive
+/MUJOCO_LOG.TXT

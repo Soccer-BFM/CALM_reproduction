@@ -30,7 +30,7 @@ import torch
 import numpy as np
 
 import env.tasks.humanoid_amp as humanoid_amp
-from isaacgym.torch_utils import *
+from utils.rotations import *
 from utils import torch_utils
 
 class HumanoidAMPTask(humanoid_amp.HumanoidAMP):
@@ -92,6 +92,8 @@ class HumanoidAMPTask(humanoid_amp.HumanoidAMP):
             self._eval_tgt_update()
         else:
             self._reset_task(env_ids)
+        if self.physics is not None and len(env_ids):
+            self._compute_observations(env_ids)
         return
 
     def _reset_task(self, env_ids):

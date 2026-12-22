@@ -30,9 +30,8 @@ import numpy as np
 import os
 import torch
 
-from isaacgym import gymtorch
-from isaacgym import gymapi
-from isaacgym.torch_utils import *
+from utils.gym_backend import gymapi, gymtorch
+from utils.rotations import *
 
 from utils import torch_utils
 
@@ -73,6 +72,10 @@ class Humanoid(BaseTask):
         
         self.dt = self.control_freq_inv * sim_params.dt
         
+        if self.physics is not None:
+            self._bind_physics()
+            return
+
         # get gym GPU state tensors
         actor_root_state = self.gym.acquire_actor_root_state_tensor(self.sim)
         dof_state_tensor = self.gym.acquire_dof_state_tensor(self.sim)
@@ -136,6 +139,67 @@ class Humanoid(BaseTask):
             
         return
 
+    def _bind_physics(self):
+        physics = self.physics
+        self._root_states = physics.roots.flatten(0, 1)
+        self._humanoid_root_states = physics.roots[:, 0]
+        self._initial_humanoid_root_states = self._humanoid_root_states.clone()
+        self._humanoid_actor_ids = torch.arange(self.num_envs, device=self.device, dtype=torch.int32)
+        self._humanoid_actor_ids *= physics.roots.shape[1]
+
+        self.num_bodies = len(physics.body_names)
+        self.num_dof = len(physics.joints)
+        self._dof_pos = physics.joint_pos
+        self._dof_vel = physics.joint_vel
+        self._initial_dof_pos = self._dof_pos.clone()
+        self._initial_dof_vel = self._dof_vel.clone()
+        self.motor_efforts = to_torch([joint.motor_effort for joint in physics.joints], device=self.device)
+        limits = to_torch([joint.limits_deg for joint in physics.joints], device=self.device).deg2rad()
+        self.dof_limits_lower = limits[:, 0].clone()
+        self.dof_limits_upper = limits[:, 1].clone()
+        if self._pd_control:
+            self._build_pd_action_offset_scale()
+
+        bodies = physics.bodies
+        self._rigid_body_pos = bodies[..., :3]
+        self._rigid_body_rot = bodies[..., 3:7]
+        self._rigid_body_vel = bodies[..., 7:10]
+        self._rigid_body_ang_vel = bodies[..., 10:13]
+        self._contact_forces = physics.contact_forces
+        self._key_body_ids = self._body_ids(self.cfg["env"]["keyBodies"])
+        self._contact_body_ids = self._body_ids(self.cfg["env"]["contactBodies"])
+        self._terminate_buf = torch.ones(self.num_envs, device=self.device, dtype=torch.long)
+        self._prev_root_pos = torch.zeros(self.num_envs, 3, device=self.device)
+        self._build_termination_heights()
+
+    def _body_ids(self, names):
+        return to_torch([self._body_id(name) for name in names], device=self.device, dtype=torch.long)
+
+    def _body_id(self, name):
+        if self.physics is not None:
+            return self.physics.body_names.index(name)
+        index = self.gym.find_actor_rigid_body_handle(self.envs[0], self.humanoid_handles[0], name)
+        if index == -1:
+            raise ValueError(f"Unknown humanoid body {name}")
+        return index
+
+    def _write_actor_roots(self, actor_ids):
+        if self.physics is not None:
+            self.physics.write_actor_roots(actor_ids)
+        else:
+            self.gym.set_actor_root_state_tensor_indexed(
+                self.sim, gymtorch.unwrap_tensor(self._root_states), gymtorch.unwrap_tensor(actor_ids), len(actor_ids)
+            )
+
+    def _write_humanoid_joints(self, env_ids):
+        if self.physics is not None:
+            self.physics.write_joints(env_ids)
+        else:
+            actor_ids = self._humanoid_actor_ids[env_ids]
+            self.gym.set_dof_state_tensor_indexed(
+                self.sim, gymtorch.unwrap_tensor(self._dof_state), gymtorch.unwrap_tensor(actor_ids), len(actor_ids)
+            )
+
     def get_obs_size(self):
         return self._num_obs
 
@@ -181,14 +245,9 @@ class Humanoid(BaseTask):
         return
 
     def _reset_env_tensors(self, env_ids):
-        env_ids_int32 = self._humanoid_actor_ids[env_ids]
-        self.gym.set_actor_root_state_tensor_indexed(self.sim,
-                                                     gymtorch.unwrap_tensor(self._root_states),
-                                                     gymtorch.unwrap_tensor(env_ids_int32), len(env_ids_int32))
-        self.gym.set_dof_state_tensor_indexed(self.sim,
-                                              gymtorch.unwrap_tensor(self._dof_state),
-                                              gymtorch.unwrap_tensor(env_ids_int32), len(env_ids_int32))
-        
+        self._write_actor_roots(self._humanoid_actor_ids[env_ids])
+        self._write_humanoid_joints(env_ids)
+
         self.progress_buf[env_ids] = 0
         self.reset_buf[env_ids] = 0
         self._terminate_buf[env_ids] = 0
@@ -232,12 +291,12 @@ class Humanoid(BaseTask):
         termination_height = self.cfg["env"]["terminationHeight"]
         self._termination_heights = np.array([termination_height] * self.num_bodies)
 
-        head_id = self.gym.find_actor_rigid_body_handle(self.envs[0], self.humanoid_handles[0], "head")
+        head_id = self._body_id("head")
         self._termination_heights[head_id] = max(head_term_height, self._termination_heights[head_id])
 
         asset_file = self.cfg["env"]["asset"]["assetFileName"]
         if asset_file == "mjcf/amp_humanoid_sword_shield.xml":
-            left_arm_id = self.gym.find_actor_rigid_body_handle(self.envs[0], self.humanoid_handles[0], "left_lower_arm")
+            left_arm_id = self._body_id("left_lower_arm")
             self._termination_heights[left_arm_id] = max(shield_term_height, self._termination_heights[left_arm_id])
         
         self._termination_heights = to_torch(self._termination_heights, device=self.device)
@@ -394,6 +453,9 @@ class Humanoid(BaseTask):
         return
 
     def _refresh_sim_tensors(self):
+        if self.physics is not None:
+            self.physics.refresh()
+            return
         self.gym.refresh_dof_state_tensor(self.sim)
         self.gym.refresh_actor_root_state_tensor(self.sim)
         self.gym.refresh_rigid_body_state_tensor(self.sim)
@@ -439,12 +501,16 @@ class Humanoid(BaseTask):
         self.actions = actions.to(self.device).clone()
         if self._pd_control:
             pd_tar = self._action_to_pd_targets(self.actions)
-            pd_tar_tensor = gymtorch.unwrap_tensor(pd_tar)
-            self.gym.set_dof_position_target_tensor(self.sim, pd_tar_tensor)
+            if self.physics is not None:
+                self.physics.set_position_target(pd_tar)
+            else:
+                self.gym.set_dof_position_target_tensor(self.sim, gymtorch.unwrap_tensor(pd_tar))
         else:
             forces = self.actions * self.motor_efforts.unsqueeze(0) * self.power_scale
-            force_tensor = gymtorch.unwrap_tensor(forces)
-            self.gym.set_dof_actuation_force_tensor(self.sim, force_tensor)
+            if self.physics is not None:
+                self.physics.set_effort_target(forces)
+            else:
+                self.gym.set_dof_actuation_force_tensor(self.sim, gymtorch.unwrap_tensor(forces))
 
         self._prev_root_pos[:] = self._humanoid_root_states[..., 0:3]
 

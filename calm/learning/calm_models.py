@@ -38,12 +38,16 @@ class ModelCALMContinuous(amp_models.ModelAMPContinuous):
         net = self.network_builder.build('calm', **config)
         for name, _ in net.named_parameters():
             print(name)
+        if hasattr(ModelCALMContinuous.Network, "norm_obs"):
+            return ModelCALMContinuous.Network(net, obs_shape=config["input_shape"], value_size=config.get("value_size", 1))
         return ModelCALMContinuous.Network(net)
 
     class Network(amp_models.ModelAMPContinuous.Network):
-        def __init__(self, a2c_network):
-            super().__init__(a2c_network)
-            return
+        def __init__(self, a2c_network, **kwargs):
+            if kwargs:
+                super().__init__(a2c_network, **kwargs)
+            else:
+                super().__init__(a2c_network)
 
         def forward(self, input_dict):
             is_train = input_dict.get('is_train', True)

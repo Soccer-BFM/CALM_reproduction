@@ -31,7 +31,7 @@ import numpy as np
 
 import torch.nn.functional as F
 
-from isaacgym.torch_utils import *
+from utils.rotations import *
 from typing import Optional, Tuple
 from torch import Tensor
 

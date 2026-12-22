@@ -29,12 +29,11 @@
 from enum import Enum
 import numpy as np
 import torch
-from isaacgym import gymtorch
-from isaacgym import gymapi
+from utils.gym_backend import gymapi, gymtorch
 
 from env.tasks.humanoid import Humanoid, dof_to_obs
 from utils.motion_lib import MotionLib
-from isaacgym.torch_utils import *
+from utils.rotations import *
 
 from utils import torch_utils
 

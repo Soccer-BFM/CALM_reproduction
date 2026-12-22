@@ -26,21 +26,19 @@
 # OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+import numpy as np
 import torch
 
-from isaacgym import gymtorch
-from isaacgym import gymapi
+from utils.gym_backend import gymapi, gymtorch
 from utils import torch_utils
 
 from env.tasks.humanoid_amp import HumanoidAMP, dof_to_obs
-from isaacgym.torch_utils import *
+from utils.rotations import *
 
 TAR_ACTOR_ID = 1
 TAR_FACING_ACTOR_ID = 2
 
 ################################################
-from env.feature_db import MotionDB
-from env.feature_db_2 import MotionDB_2
 ################################################
 
 
@@ -97,24 +95,21 @@ class HumanoidAMPGetup(HumanoidAMP):
         root_states[..., 3:7] = torch.nn.functional.normalize(root_states[..., 3:7], dim=-1)
         self._humanoid_root_states[env_ids] = root_states
         
-        env_ids_int32 = self._humanoid_actor_ids[env_ids]
-        self.gym.set_actor_root_state_tensor_indexed(self.sim,
-                                                     gymtorch.unwrap_tensor(self._root_states),
-                                                     gymtorch.unwrap_tensor(env_ids_int32), len(env_ids_int32))
-        self.gym.set_dof_state_tensor_indexed(self.sim,
-                                              gymtorch.unwrap_tensor(self._dof_state),
-                                              gymtorch.unwrap_tensor(env_ids_int32), len(env_ids_int32))
-
+        self._write_actor_roots(self._humanoid_actor_ids[env_ids])
+        self._write_humanoid_joints(env_ids)
 
         rand_actions = np.random.uniform(-0.5, 0.5, size=[self.num_envs, self.get_action_size()])
         rand_actions = to_torch(rand_actions, device=self.device)
         self.pre_physics_step(rand_actions)
 
         # step physics and render each frame
-        for i in range(max_steps):
-            self.render()
-            self.gym.simulate(self.sim)
-            
+        if self.physics is not None:
+            self.physics.step(max_steps)
+        else:
+            for _ in range(max_steps):
+                self.render()
+                self.gym.simulate(self.sim)
+
         self._refresh_sim_tensors()
         
         self._fall_root_states = self._humanoid_root_states.clone()

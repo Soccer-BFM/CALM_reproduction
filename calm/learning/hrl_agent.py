@@ -1,6 +1,13 @@
 
 import copy
-from gym import spaces
+try:
+    from rl_games.common.gym_compat import gym
+except ModuleNotFoundError as exc:
+    if exc.name != "rl_games.common.gym_compat":
+        raise
+    import gym
+
+spaces = gym.spaces
 import numpy as np
 import os
 import yaml
@@ -20,12 +27,14 @@ from .distill_network import SingleDistilModel
 
 class HRLAgent(common_agent.CommonAgent):
     def __init__(self, base_name, config):
+        params = config
+        config = params.get('config', params)
         with open(os.path.join(os.getcwd(), config['llc_config']), 'r') as f:
             llc_config = yaml.load(f, Loader=yaml.SafeLoader)
             llc_config_params = llc_config['params']
             self._latent_dim = llc_config_params['config']['latent_dim']
         
-        super().__init__(base_name, config)
+        super().__init__(base_name, params)
 
         self._task_size = self.vec_env.env.task.get_task_obs_size()
         
@@ -273,9 +282,13 @@ class HRLAgent(common_agent.CommonAgent):
 
         llc_agent_config = self._build_llc_agent_config(config_params, network)
 
-        self._llc_agent = calm_agent.CALMAgent('llc', llc_agent_config)
+        self._llc_agent = calm_agent.CALMAgent('llc', {**config_params, "config": llc_agent_config})
 
-        self._llc_agent.restore(checkpoint_file)
+        if self._uses_model_normalizers:
+            weights = torch.load(checkpoint_file, map_location=self.ppo_device, weights_only=True)
+            self._llc_agent.set_weights(weights)
+        else:
+            self._llc_agent.restore(checkpoint_file)
         print("Loaded LLC checkpoint from {:s}".format(checkpoint_file))
         self._llc_agent.set_eval()
 
@@ -299,11 +312,16 @@ class HRLAgent(common_agent.CommonAgent):
         config['network'] = network
         config['num_actors'] = self.num_actors
         config['features'] = {'observer': self.algo_observer}
+        if 'train_dir' in self.config:
+            config['train_dir'] = self.config['train_dir']
         config['env_info'] = llc_env_info
+        config['seq_length'] = config.get('seq_length', config.get('seq_len', 4))
         config['minibatch_size'] = 1
         config['amp_batch_size'] = 32
         config['amp_minibatch_size'] = 1
         config['enable_eps_greedy'] = False
+        config['device'] = self.ppo_device
+        config['reward_shaper'] = self.rewards_shaper
         config['vec_env'] = self.vec_env
 
         return config
@@ -331,12 +349,9 @@ class HRLAgent(common_agent.CommonAgent):
     def _calc_style_reward(self, action):
         z = torch.nn.functional.normalize(action, dim=-1)
 
-        tmp = self.encoded_motion.squeeze()
-        tmp = tmp.repeat((self.num_actors // 128, 1))
-        tmp = tmp.unsqueeze(1)
-
-        style_reward = torch.max((cosine_similarity(z.unsqueeze(1), tmp, dim=-1) + 1) / 2, dim=1)[0]
-        # style_reward = torch.max((cosine_similarity(z.unsqueeze(1), self.encoded_motion, dim=-1) + 1) / 2, dim=1)[0]
+        encoded = self.encoded_motion.squeeze(0)
+        rows = torch.arange(z.shape[0], device=z.device) % encoded.shape[0]
+        style_reward = (cosine_similarity(z, encoded[rows], dim=-1) + 1) / 2
         return style_reward.unsqueeze(-1)
 
     def _combine_rewards(self, task_rewards, disc_rewards, style_rewards):

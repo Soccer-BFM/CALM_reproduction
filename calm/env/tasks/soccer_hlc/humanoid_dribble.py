@@ -1,3 +1,4 @@
+import numpy as np
 import torch
 from torch.nn.functional import normalize as torch_norm
 
@@ -5,9 +6,8 @@ import env.tasks.humanoid_amp as humanoid_amp
 import env.tasks.humanoid_amp_task as humanoid_amp_task
 from utils import torch_utils
 
-from isaacgym import gymapi
-from isaacgym import gymtorch
-from isaacgym.torch_utils import *
+from utils.gym_backend import gymapi, gymtorch
+from utils.rotations import *
 
 import json
 import pickle
@@ -59,10 +59,6 @@ def _cleanup_reward_logs(max_files=8):
             os.remove(old_path)
         except OSError:
             pass
-
-_cleanup_reward_logs()
-if os.path.exists(file_path):
-    os.remove(file_path)
 
 def add_reward(*args):
     global r1_buf, r2_buf, r3_buf
@@ -182,8 +178,7 @@ class HumanoidDribble(humanoid_amp_task.HumanoidAMPTask):
         
         # marker, ball, target 전부 업데이트. face marker 는 필요없음!
         marker_ids = torch.cat([self._marker_actor_ids, self._target_actor_ids, self._ball_actor_ids], dim=0)
-        self.gym.set_actor_root_state_tensor_indexed(self.sim, gymtorch.unwrap_tensor(self._root_states),
-                                                     gymtorch.unwrap_tensor(marker_ids), len(marker_ids))
+        self._write_actor_roots(marker_ids)
         return
 
     def _create_envs(self, num_envs, spacing, num_per_row):
@@ -321,12 +316,15 @@ class HumanoidDribble(humanoid_amp_task.HumanoidAMPTask):
         self._ball_states = self._root_states.view(self.num_envs, num_actors, self._root_states.shape[-1])[..., TAR_BALL_ID, :]
         self._ball_actor_ids = self._humanoid_actor_ids + TAR_BALL_ID
         
-        bodies_per_env = self._rigid_body_state.shape[0] // self.num_envs
-        contact_force_tensor = self.gym.acquire_net_contact_force_tensor(self.sim)
-        contact_force_tensor = gymtorch.wrap_tensor(contact_force_tensor)
+        if self.physics is not None:
+            self._ball_contact_forces = self.physics.ball_contact_forces
+        else:
+            bodies_per_env = self._rigid_body_state.shape[0] // self.num_envs
+            contact_force_tensor = self.gym.acquire_net_contact_force_tensor(self.sim)
+            contact_force_tensor = gymtorch.wrap_tensor(contact_force_tensor)
 
-        # contact forces 잘못된 사용되고 있지만, 사실 안 쓰고 있으므로 넘어감
-        self._ball_contact_forces = contact_force_tensor.view(self.num_envs, bodies_per_env, 3)[..., TAR_BALL_ID, :]
+            # contact forces 잘못된 사용되고 있지만, 사실 안 쓰고 있으므로 넘어감
+            self._ball_contact_forces = contact_force_tensor.view(self.num_envs, bodies_per_env, 3)[..., TAR_BALL_ID, :]
 
         self._ball_pos = self._ball_states[..., :3]
         self._ball_vel = self._ball_states[..., 7:10]
@@ -335,10 +333,11 @@ class HumanoidDribble(humanoid_amp_task.HumanoidAMPTask):
         self._target_states = self._root_states.view(self.num_envs, num_actors, self._root_states.shape[-1])[..., TAR_ID, :]
         self._target_actor_ids = self._humanoid_actor_ids + TAR_ID
         
-        bodies_per_env = self._rigid_body_state.shape[0] // self.num_envs
-        contact_force_tensor = self.gym.acquire_net_contact_force_tensor(self.sim)
-        contact_force_tensor = gymtorch.wrap_tensor(contact_force_tensor)
-        self._target_contact_forces = contact_force_tensor.view(self.num_envs, bodies_per_env, 3)[..., TAR_ID, :]
+        if self.physics is None:
+            bodies_per_env = self._rigid_body_state.shape[0] // self.num_envs
+            contact_force_tensor = self.gym.acquire_net_contact_force_tensor(self.sim)
+            contact_force_tensor = gymtorch.wrap_tensor(contact_force_tensor)
+            self._target_contact_forces = contact_force_tensor.view(self.num_envs, bodies_per_env, 3)[..., TAR_ID, :]
 
         self._target_pos = self._target_states[..., :3]
         self._target_vel = self._target_states[..., 7:10]
@@ -496,7 +495,8 @@ class HumanoidDribble(humanoid_amp_task.HumanoidAMPTask):
                                                  self._tar_facing_dir, ball_pos, self._prev_ball_pos, 
                                                  self._ball_target, self.dt)
         self.rew_buf[:] = r1 + r2 + r3
-        add_reward(r1.cpu().numpy().sum(), r2.cpu().numpy().sum(), r3.cpu().numpy().sum())
+        if self.physics is None:
+            add_reward(r1.cpu().numpy().sum(), r2.cpu().numpy().sum(), r3.cpu().numpy().sum())
 
         return
     
@@ -561,8 +561,7 @@ class HumanoidDribble(humanoid_amp_task.HumanoidAMPTask):
         super()._reset_env_tensors(env_ids)
 
         env_ids_int32 = self._ball_actor_ids[env_ids]
-        self.gym.set_actor_root_state_tensor_indexed(self.sim, gymtorch.unwrap_tensor(self._root_states),
-                                                     gymtorch.unwrap_tensor(env_ids_int32), len(env_ids_int32))
+        self._write_actor_roots(env_ids_int32)
         
         return
 

@@ -34,9 +34,8 @@ import env.tasks.humanoid_amp as humanoid_amp
 import env.tasks.humanoid_amp_task as humanoid_amp_task
 from utils import torch_utils
 
-from isaacgym import gymapi
-from isaacgym import gymtorch
-from isaacgym.torch_utils import *
+from utils.gym_backend import gymapi, gymtorch
+from utils.rotations import *
 
 import numpy as np
 
@@ -123,8 +122,7 @@ class HumanoidMove(humanoid_amp_task.HumanoidAMPTask):
         self._face_marker_rot[:] = face_q
 
         marker_ids = torch.cat([self._marker_actor_ids, self._face_marker_actor_ids], dim=0)
-        self.gym.set_actor_root_state_tensor_indexed(self.sim, gymtorch.unwrap_tensor(self._root_states),
-                                                     gymtorch.unwrap_tensor(marker_ids), len(marker_ids))
+        self._write_actor_roots(marker_ids)
         return
 
     def _create_envs(self, num_envs, spacing, num_per_row):

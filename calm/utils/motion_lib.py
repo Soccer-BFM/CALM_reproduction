@@ -32,9 +32,9 @@ import yaml
 
 from poselib.poselib.skeleton.skeleton3d import SkeletonMotion
 from poselib.poselib.core.rotation3d import *
-from isaacgym.torch_utils import *
 
 from utils import torch_utils
+from utils.rotations import normalize_angle
 from utils.device_dtype_mixin import DeviceDtypeModuleMixin
 from torch import nn
 from torch import Tensor

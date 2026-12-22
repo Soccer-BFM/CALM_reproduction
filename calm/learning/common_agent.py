@@ -44,7 +44,10 @@ import learning.amp_datasets as amp_datasets
 class CommonAgent(a2c_continuous.A2CAgent):
     def __init__(self, base_name, config):
         a2c_common.A2CBase.__init__(self, base_name, config)
-
+        config = self.config
+        self._uses_model_normalizers = hasattr(self, "seq_length")
+        if self._uses_model_normalizers:
+            self.seq_len = self.seq_length
         self._load_config_params(config)
 
         self.is_discrete = False
@@ -60,6 +63,8 @@ class CommonAgent(a2c_continuous.A2CAgent):
 
         self.init_rnn_from_model(self.model)
         self.last_lr = float(self.last_lr)
+        if self._uses_model_normalizers and self.normalize_value:
+            self.value_mean_std = RunningMeanStd((self.value_size,)).to(self.ppo_device)
 
         self.optimizer = optim.AdamW(self.model.parameters(), float(self.last_lr), eps=1e-08, weight_decay=0.01)
 
@@ -127,7 +132,7 @@ class CommonAgent(a2c_continuous.A2CAgent):
             if self.multi_gpu:
                 self.hvd.sync_stats(self)
 
-            if self.rank == 0:
+            if getattr(self, 'global_rank', getattr(self, 'rank', 0)) == 0:
                 scaled_time = sum_time
                 scaled_play_time = train_info['play_time']
                 curr_frames = self.curr_frames
@@ -168,7 +173,8 @@ class CommonAgent(a2c_continuous.A2CAgent):
                             int_model_output_file = model_output_file + '_' + str(epoch_num).zfill(8)
                             self.save(int_model_output_file)
 
-                if epoch_num > self.max_epochs:
+                epoch_limit_reached = epoch_num >= self.max_epochs if self._uses_model_normalizers else epoch_num > self.max_epochs
+                if self.max_epochs >= 0 and epoch_limit_reached:
                     self.save(model_output_file)
                     print('MAX EPOCHS NUM!')
                     return self.last_mean_rewards, epoch_num
@@ -180,9 +186,48 @@ class CommonAgent(a2c_continuous.A2CAgent):
                 except:
                     ...
 
-    def set_full_state_weights(self, weights):
+    def _preproc_obs(self, obs_batch):
+        obs_batch = super()._preproc_obs(obs_batch)
+        return self.running_mean_std(obs_batch) if self._uses_model_normalizers and self.normalize_input else obs_batch
+
+    def set_eval(self):
+        super().set_eval()
+        if self.normalize_input:
+            self.running_mean_std.eval()
+        if self.normalize_value:
+            self.value_mean_std.eval()
+
+    def set_train(self):
+        super().set_train()
+        if self.normalize_input:
+            self.running_mean_std.train()
+        if self.normalize_value:
+            self.value_mean_std.train()
+
+    def get_stats_weights(self, model_stats=False):
+        if not self._uses_model_normalizers:
+            return super().get_stats_weights()
+        stats = super().get_stats_weights(model_stats=False)
+        if self.normalize_input:
+            stats["running_mean_std"] = self.running_mean_std.state_dict()
+        if self.normalize_value:
+            stats["reward_mean_std"] = self.value_mean_std.state_dict()
+        return stats
+
+    def set_stats_weights(self, weights):
+        if not self._uses_model_normalizers:
+            return super().set_stats_weights(weights)
+        if self.normalize_input:
+            self.running_mean_std.load_state_dict(weights["running_mean_std"])
+        if self.normalize_value:
+            self.value_mean_std.load_state_dict(weights["reward_mean_std"])
+        if self.mixed_precision and "scaler" in weights:
+            self.scaler.load_state_dict(weights["scaler"])
+
+    def set_full_state_weights(self, weights, set_epoch=True):
         self.set_weights(weights)
-        self.epoch_num = weights['epoch']
+        if set_epoch:
+            self.epoch_num = weights['epoch']
         if self.has_central_value:
             self.central_value_net.load_state_dict(weights['assymetric_vf_nets'])
         self.optimizer.load_state_dict(weights['optimizer'])

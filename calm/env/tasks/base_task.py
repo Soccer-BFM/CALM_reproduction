@@ -11,8 +11,10 @@ import operator
 from copy import deepcopy
 import random
 
-from isaacgym import gymapi
-from isaacgym.gymutil import get_property_setter_map, get_property_getter_map, get_default_setter_args, apply_random_samples, check_buckets, generate_random_samples
+from utils.gym_backend import gymapi
+
+if gymapi is not None:
+    from isaacgym.gymutil import get_property_setter_map, get_property_getter_map, get_default_setter_args, apply_random_samples, check_buckets, generate_random_samples
 
 import numpy as np
 import torch
@@ -23,7 +25,10 @@ import time
 class BaseTask:
 
     def __init__(self, cfg, enable_camera_sensors=False):
-        self.gym = gymapi.acquire_gym()
+        self.physics = None
+        physics_factory = cfg.get("physics_factory")
+        if physics_factory is None:
+            self.gym = gymapi.acquire_gym()
 
         self.device_type = cfg.get("device_type", "cuda")
         self.device_id = cfg.get("device_id", 0)
@@ -76,6 +81,13 @@ class BaseTask:
         self.last_step = -1
         self.last_rand_step = -1
         self.last_frame_time: float = 0.0
+
+        if physics_factory is not None:
+            if not self.headless:
+                raise ValueError("The migrated engines support headless PhysicsFC.")
+            self.viewer = None
+            self.physics = physics_factory(self)
+            return
 
         # create envs, sim and viewer
         self.create_sim()
@@ -139,7 +151,7 @@ class BaseTask:
         self._physics_step()
 
         # to fix!
-        if self.device == 'cpu':
+        if self.physics is None and self.device == 'cpu':
             self.gym.fetch_results(self.sim, True)
 
         # compute observations, rewards, resets, ...
@@ -430,6 +442,9 @@ class BaseTask:
         raise NotImplementedError
 
     def _physics_step(self):
+        if self.physics is not None:
+            self.physics.step(self.control_freq_inv)
+            return
         for i in range(self.control_freq_inv):
             self.render()
             self.gym.simulate(self.sim)

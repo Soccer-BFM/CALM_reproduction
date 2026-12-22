@@ -38,12 +38,16 @@ class ModelAMPContinuous(ModelA2CContinuousLogStd):
         net = self.network_builder.build('amp', **config)
         for name, _ in net.named_parameters():
             print(name)
+        if hasattr(ModelAMPContinuous.Network, "norm_obs"):
+            return ModelAMPContinuous.Network(net, obs_shape=config["input_shape"], value_size=config.get("value_size", 1))
         return ModelAMPContinuous.Network(net)
 
     class Network(ModelA2CContinuousLogStd.Network):
-        def __init__(self, a2c_network):
-            super().__init__(a2c_network)
-            return
+        def __init__(self, a2c_network, **kwargs):
+            if kwargs:
+                super().__init__(a2c_network, normalize_input=False, normalize_value=False, **kwargs)
+            else:
+                super().__init__(a2c_network)
 
         def forward(self, input_dict):
             is_train = input_dict.get('is_train', True)

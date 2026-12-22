@@ -38,9 +38,13 @@ class ModelHRLContinuous(ModelA2CContinuousLogStd):
         net = self.network_builder.build('calm', **config)
         for name, _ in net.named_parameters():
             print(name)
+        if hasattr(ModelHRLContinuous.Network, "norm_obs"):
+            return ModelHRLContinuous.Network(net, obs_shape=config["input_shape"], value_size=config.get("value_size", 1))
         return ModelHRLContinuous.Network(net)
 
     class Network(ModelA2CContinuousLogStd.Network):
-        def __init__(self, a2c_network):
-            super().__init__(a2c_network)
-            return
+        def __init__(self, a2c_network, **kwargs):
+            if kwargs:
+                super().__init__(a2c_network, normalize_input=False, normalize_value=False, **kwargs)
+            else:
+                super().__init__(a2c_network)

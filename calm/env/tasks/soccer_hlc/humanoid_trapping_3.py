@@ -1,3 +1,4 @@
+import numpy as np
 import torch
 from torch.nn.functional import normalize as torch_norm
 
@@ -5,9 +6,8 @@ import env.tasks.humanoid_amp as humanoid_amp
 import env.tasks.humanoid_amp_task as humanoid_amp_task
 from utils import torch_utils
 
-from isaacgym import gymapi
-from isaacgym import gymtorch
-from isaacgym.torch_utils import *
+from utils.gym_backend import gymapi, gymtorch
+from utils.rotations import *
 
 from collections import deque, defaultdict
 import json
@@ -21,7 +21,6 @@ TAR_ID = 4
 
 IS_TARGET_Z = 0
 
-IS_INIT = True # for initialization from trapping contact state
 IS_SIMPLE = True
 IS_TARGET_FALL = False
 IS_TARGET_PART = True # one-hot body part
@@ -30,18 +29,6 @@ IS_GROUND_BALL = False
 
 IS_WALL = False
 
-
-if IS_INIT:
-    with open('blackhole/init_states/move_ball_state.pkl', 'rb') as f:
-        init_states = pickle.load(f)
-        init_ball_states = init_states['ball_state']
-        init_dof_pos = init_states['dof_pos']
-        init_dof_vel = init_states['dof_vel']
-        init_root_states = init_states['root_state']
-        init_rb_pos = init_states['rb_pos']
-        init_rb_rot = init_states['rb_rot']
-        init_rb_vel = init_states['rb_vel']
-        init_rb_ang_vel = init_states['rb_ang_vel']
 
 #####
 
@@ -71,6 +58,14 @@ def add_reward(*args):
         
 class HumanoidTrapping_3(humanoid_amp_task.HumanoidAMPTask):
     def __init__(self, cfg, sim_params, physics_engine, device_type, device_id, headless):
+        init_file = cfg["env"].get("stiInitFile")
+        if init_file is None and cfg.get("physics_factory") is None:
+            init_file = "blackhole/init_states/move_ball_state.pkl"
+        self._sti = None
+        if init_file:
+            with open(init_file, "rb") as source:
+                self._sti = pickle.load(source)
+
         self._heading_change_steps_min = cfg["env"]["headingChangeStepsMin"]
         self._heading_change_steps_max = cfg["env"]["headingChangeStepsMax"]
         self._enable_rand_heading = cfg["env"]["enableRandHeading"]
@@ -186,8 +181,7 @@ class HumanoidTrapping_3(humanoid_amp_task.HumanoidAMPTask):
         
         # marker, ball, target 전부 업데이트. face marker 는 필요없음!
         marker_ids = torch.cat([self._marker_actor_ids, self._face_marker_actor_ids, self._target_actor_ids, self._ball_actor_ids], dim=0)
-        self.gym.set_actor_root_state_tensor_indexed(self.sim, gymtorch.unwrap_tensor(self._root_states),
-                                                     gymtorch.unwrap_tensor(marker_ids), len(marker_ids))
+        self._write_actor_roots(marker_ids)
         return
 
     def _create_envs(self, num_envs, spacing, num_per_row):
@@ -357,13 +351,16 @@ class HumanoidTrapping_3(humanoid_amp_task.HumanoidAMPTask):
         self._ball_states = self._root_states.view(self.num_envs, num_actors, self._root_states.shape[-1])[..., TAR_BALL_ID, :]
         self._ball_actor_ids = self._humanoid_actor_ids + TAR_BALL_ID
         
-        bodies_per_env = self._rigid_body_state.shape[0] // self.num_envs
-        contact_force_tensor = self.gym.acquire_net_contact_force_tensor(self.sim)
-        contact_force_tensor = gymtorch.wrap_tensor(contact_force_tensor)
+        if self.physics is not None:
+            self._ball_contact_forces = self.physics.ball_contact_forces
+        else:
+            bodies_per_env = self._rigid_body_state.shape[0] // self.num_envs
+            contact_force_tensor = self.gym.acquire_net_contact_force_tensor(self.sim)
+            contact_force_tensor = gymtorch.wrap_tensor(contact_force_tensor)
 
-        # self._contact_forces - 이미 있음
-        self._ball_contact_forces = contact_force_tensor.view(self.num_envs, bodies_per_env, 3)[..., bodies_per_env-4+2, :]
-        #
+            # self._contact_forces - 이미 있음
+            self._ball_contact_forces = contact_force_tensor.view(self.num_envs, bodies_per_env, 3)[..., bodies_per_env-4+2, :]
+            #
 
         self._ball_pos = self._ball_states[..., :3]
         self._ball_vel = self._ball_states[..., 7:10]
@@ -442,7 +439,7 @@ class HumanoidTrapping_3(humanoid_amp_task.HumanoidAMPTask):
         self._tar_facing_dir[env_ids] = face_tar_dir
         self._heading_change_steps[env_ids] = self.progress_buf[env_ids] + change_steps
 
-        self._ball_contact_flag = torch.zeros([n], device=self.device, dtype=torch.bool)
+        self._ball_contact_flag[env_ids] = False
         self._touched[env_ids] = torch.zeros([n], device=self.device, dtype=torch.float)
         self._nearest[env_ids] = torch.ones([n], device=self.device) * 100
         self._ori_dist[env_ids] = torch.pow(self._humanoid_root_states[env_ids, :2] - self._fall_pos[env_ids, :2], 2).sum(dim=-1).sqrt()
@@ -675,9 +672,6 @@ class HumanoidTrapping_3(humanoid_amp_task.HumanoidAMPTask):
     
     # region reset ball
     def _reset_actors(self, env_ids):
-        if IS_INIT:
-            self.sample = np.random.choice(init_dof_pos.shape[0], size=len(env_ids))
-
         super()._reset_actors(env_ids)
         
         ratios = [1.0, .0]
@@ -694,15 +688,16 @@ class HumanoidTrapping_3(humanoid_amp_task.HumanoidAMPTask):
         return
     
     def _reset_default(self, env_ids):
-        if IS_INIT:
-            self._humanoid_root_states[env_ids] = torch.tensor(init_root_states[self.sample], device=self.device)
+        if self._sti is not None:
+            samples = np.random.choice(len(self._sti["dof_pos"]), size=len(env_ids))
+            self._humanoid_root_states[env_ids] = torch.as_tensor(self._sti["root_state"][samples], device=self.device)
             self._humanoid_root_states[env_ids, :2] = 0
-            self._dof_pos[env_ids] = torch.tensor(init_dof_pos[self.sample], device=self.device)
-            self._dof_vel[env_ids] = torch.tensor(init_dof_vel[self.sample], device=self.device)
-            self._rigid_body_pos[env_ids] = torch.tensor(init_rb_pos[self.sample], device=self.device)
-            self._rigid_body_rot[env_ids] = torch.tensor(init_rb_rot[self.sample], device=self.device)
-            self._rigid_body_vel[env_ids] = torch.tensor(init_rb_vel[self.sample], device=self.device)
-            self._rigid_body_ang_vel[env_ids] = torch.tensor(init_rb_ang_vel[self.sample], device=self.device)
+            self._dof_pos[env_ids] = torch.as_tensor(self._sti["dof_pos"][samples], device=self.device)
+            self._dof_vel[env_ids] = torch.as_tensor(self._sti["dof_vel"][samples], device=self.device)
+            self._rigid_body_pos[env_ids] = torch.as_tensor(self._sti["rb_pos"][samples], device=self.device)
+            self._rigid_body_rot[env_ids] = torch.as_tensor(self._sti["rb_rot"][samples], device=self.device)
+            self._rigid_body_vel[env_ids] = torch.as_tensor(self._sti["rb_vel"][samples], device=self.device)
+            self._rigid_body_ang_vel[env_ids] = torch.as_tensor(self._sti["rb_ang_vel"][samples], device=self.device)
             self._reset_default_env_ids = env_ids
         else:
             super()._reset_default(env_ids)
@@ -824,14 +819,14 @@ class HumanoidTrapping_3(humanoid_amp_task.HumanoidAMPTask):
         vy = torch.cos(phi) * torch.sin(launch_direc) * speed
         vz = torch.sin(phi) * speed
 
-        self._ball_states[env_ids, 0] = torch.tensor(x, device='cuda', dtype=torch.float32)
-        self._ball_states[env_ids, 1] = torch.tensor(y, device='cuda', dtype=torch.float32)
-        self._ball_states[env_ids, 2] = torch.tensor(z, device='cuda', dtype=torch.float32)
-        self._ball_states[env_ids, 7] = torch.tensor(vx, device='cuda', dtype=torch.float32)
-        self._ball_states[env_ids, 8] = torch.tensor(vy, device='cuda', dtype=torch.float32)
-        self._ball_states[env_ids, 9] = torch.tensor(vz, device='cuda', dtype=torch.float32)
-        self._fall_pos[env_ids, 0] = torch.tensor(fall_x, device='cuda', dtype=torch.float32)
-        self._fall_pos[env_ids, 1] = torch.tensor(fall_y, device='cuda', dtype=torch.float32)
+        self._ball_states[env_ids, 0] = torch.tensor(x, device=self.device, dtype=torch.float32)
+        self._ball_states[env_ids, 1] = torch.tensor(y, device=self.device, dtype=torch.float32)
+        self._ball_states[env_ids, 2] = torch.tensor(z, device=self.device, dtype=torch.float32)
+        self._ball_states[env_ids, 7] = torch.tensor(vx, device=self.device, dtype=torch.float32)
+        self._ball_states[env_ids, 8] = torch.tensor(vy, device=self.device, dtype=torch.float32)
+        self._ball_states[env_ids, 9] = torch.tensor(vz, device=self.device, dtype=torch.float32)
+        self._fall_pos[env_ids, 0] = torch.tensor(fall_x, device=self.device, dtype=torch.float32)
+        self._fall_pos[env_ids, 1] = torch.tensor(fall_y, device=self.device, dtype=torch.float32)
         self._target_z[env_ids] = 0
         self._target_pos[env_ids, :2] = self._target_fall_pos[env_ids, :2] # self._fall_pos[env_ids]
         self._is_ground[env_ids] = False
@@ -841,8 +836,8 @@ class HumanoidTrapping_3(humanoid_amp_task.HumanoidAMPTask):
         # self._onehot_body_part[env_ids] = torch.nn.functional.one_hot(torch.randint(3, 4, (num_envs,), device=self.device), num_classes=num_classes)
 
         # self._ball_states[env_ids, 10] = torch.rand(num_envs, device=self.device) * 30
-        # self._fall_pos[env_ids, 11] = 0#torch.tensor(fall_y, device='cuda', dtype=torch.float32)
-        # self._fall_pos[env_ids, 12] = 0#torch.tensor(fall_y, device='cuda', dtype=torch.float32)
+        # self._fall_pos[env_ids, 11] = 0#torch.tensor(fall_y, device=self.device, dtype=torch.float32)
+        # self._fall_pos[env_ids, 12] = 0#torch.tensor(fall_y, device=self.device, dtype=torch.float32)
 
     def _reset_ball_ground(self, env_ids):
         # 공이 캐릭터와 일정 거리 이상 멀어지면 어느정도 랜덤으로 캐릭터 근처로 다시 셋팅
@@ -938,14 +933,14 @@ class HumanoidTrapping_3(humanoid_amp_task.HumanoidAMPTask):
         vy = torch.cos(phi) * torch.sin(launch_direc) * speed
         vz = torch.sin(phi) * speed
 
-        self._ball_states[env_ids, 0] = torch.tensor(x, device='cuda', dtype=torch.float32)
-        self._ball_states[env_ids, 1] = torch.tensor(y, device='cuda', dtype=torch.float32)
-        self._ball_states[env_ids, 2] = torch.tensor(z, device='cuda', dtype=torch.float32)
-        self._ball_states[env_ids, 7] = torch.tensor(vx, device='cuda', dtype=torch.float32)
-        self._ball_states[env_ids, 8] = torch.tensor(vy, device='cuda', dtype=torch.float32)
-        self._ball_states[env_ids, 9] = torch.tensor(vz, device='cuda', dtype=torch.float32)
-        self._fall_pos[env_ids, 0] = torch.tensor(fall_x, device='cuda', dtype=torch.float32)
-        self._fall_pos[env_ids, 1] = torch.tensor(fall_y, device='cuda', dtype=torch.float32)
+        self._ball_states[env_ids, 0] = torch.tensor(x, device=self.device, dtype=torch.float32)
+        self._ball_states[env_ids, 1] = torch.tensor(y, device=self.device, dtype=torch.float32)
+        self._ball_states[env_ids, 2] = torch.tensor(z, device=self.device, dtype=torch.float32)
+        self._ball_states[env_ids, 7] = torch.tensor(vx, device=self.device, dtype=torch.float32)
+        self._ball_states[env_ids, 8] = torch.tensor(vy, device=self.device, dtype=torch.float32)
+        self._ball_states[env_ids, 9] = torch.tensor(vz, device=self.device, dtype=torch.float32)
+        self._fall_pos[env_ids, 0] = torch.tensor(fall_x, device=self.device, dtype=torch.float32)
+        self._fall_pos[env_ids, 1] = torch.tensor(fall_y, device=self.device, dtype=torch.float32)
         self._target_z[env_ids] = 0
         self._target_pos[env_ids, :2] = self._fall_pos[env_ids]
         self._is_ground[env_ids] = True
@@ -968,8 +963,7 @@ class HumanoidTrapping_3(humanoid_amp_task.HumanoidAMPTask):
         super()._reset_env_tensors(env_ids)
 
         env_ids_int32 = torch.cat([self._target_actor_ids[env_ids], self._ball_actor_ids[env_ids]], dim=0)
-        self.gym.set_actor_root_state_tensor_indexed(self.sim, gymtorch.unwrap_tensor(self._root_states),
-                                                     gymtorch.unwrap_tensor(env_ids_int32), len(env_ids_int32))
+        self._write_actor_roots(env_ids_int32)
         
         return
 
@@ -1067,7 +1061,7 @@ def compute_heading_observations(root_states, tar_dir, tar_speed, tar_face_dir, 
     local_ball_ang_vel = quat_rotate(heading_rot, ball_ang_vel)
 
     # fall pos
-    fall_pos_tmp = torch.zeros_like(root_pos, device='cuda')
+    fall_pos_tmp = torch.zeros_like(root_pos, device=self.device)
     fall_pos_tmp[..., :2] = fall_pos
     local_fall_pos = fall_pos_tmp - root_pos
     local_fall_pos = quat_rotate(heading_rot, local_fall_pos)
@@ -1102,7 +1096,7 @@ def compute_heading_observations_simple(root_states, tar_dir, tar_speed, tar_fac
     local_ball_ang_vel = quat_rotate(heading_rot, ball_ang_vel)
 
     # fall pos
-    fall_pos_tmp = torch.zeros_like(root_pos, device='cuda')
+    fall_pos_tmp = torch.zeros_like(root_pos, device=self.device)
     fall_pos_tmp[..., :2] = fall_pos
     local_fall_pos = fall_pos_tmp - root_pos
     local_fall_pos = quat_rotate(heading_rot, local_fall_pos)
@@ -1128,7 +1122,7 @@ def compute_heading_observations_simple_target_fall(root_states, ball_pos, ball_
     local_ball_ang_vel = quat_rotate(heading_rot, ball_ang_vel)
 
     # fall pos
-    target_fall_pos_tmp = torch.zeros_like(root_pos, device='cuda')
+    target_fall_pos_tmp = torch.zeros_like(root_pos, device=self.device)
     target_fall_pos_tmp[..., :3] = target_fall_pos
     local_fall_pos = target_fall_pos_tmp - root_pos
     local_fall_pos = quat_rotate(heading_rot, local_fall_pos)
@@ -1173,7 +1167,7 @@ def compute_heading_observations_simple_target_fall_onehot(root_states, ball_pos
     local_ball_ang_vel = quat_rotate(heading_rot, ball_ang_vel)
 
     # fall pos
-    target_fall_pos_tmp = torch.zeros_like(root_pos, device='cuda')
+    target_fall_pos_tmp = torch.zeros_like(root_pos, device=self.device)
     target_fall_pos_tmp[..., :3] = target_fall_pos
     local_fall_pos = target_fall_pos_tmp - root_pos
     local_fall_pos = quat_rotate(heading_rot, local_fall_pos)
@@ -1199,7 +1193,7 @@ def compute_heading_observations_simple_target_fall_onehot_contact(root_states, 
     local_ball_ang_vel = quat_rotate(heading_rot, ball_ang_vel)
 
     # fall pos
-    target_fall_pos_tmp = torch.zeros_like(root_pos, device='cuda')
+    target_fall_pos_tmp = torch.zeros_like(root_pos, device=self.device)
     target_fall_pos_tmp[..., :3] = target_fall_pos
     local_fall_pos = target_fall_pos_tmp - root_pos
     local_fall_pos = quat_rotate(heading_rot, local_fall_pos)

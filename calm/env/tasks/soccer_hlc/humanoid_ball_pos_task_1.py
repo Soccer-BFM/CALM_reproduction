@@ -1,7 +1,8 @@
+import numpy as np
 import torch
 
-from isaacgym import gymapi, gymtorch
-from isaacgym.torch_utils import *
+from utils.gym_backend import gymapi, gymtorch
+from utils.rotations import *
 
 import env.tasks.humanoid_amp as humanoid_amp
 import env.tasks.humanoid_amp_task as humanoid_amp_task
@@ -65,8 +66,7 @@ class HumanoidBallPos_1(humanoid_amp_task.HumanoidAMPTask):
         self._prev_root_pos = torch.zeros([self.num_envs, 3], device=self.device, dtype=torch.float)
 
         strike_body_names = cfg["env"]["strikeBodyNames"]
-        self._strike_body_ids = self._build_strike_body_ids_tensor(self.envs[0], self.humanoid_handles[0],
-                                                                   strike_body_names)
+        self._strike_body_ids = self._body_ids(strike_body_names)
 
         self._build_target_tensors()
         self._ori_dist = torch.zeros_like(self._target_states[..., 0, 0])
@@ -196,6 +196,11 @@ class HumanoidBallPos_1(humanoid_amp_task.HumanoidAMPTask):
         num_actors = self.get_num_actors_per_env()
         
         self._target_states = self._root_states.view(self.num_envs, num_actors, self._root_states.shape[-1])[..., (num_actors - 2):, :]
+
+        if self.physics is not None:
+            self._tar_actor_ids = (self._humanoid_actor_ids[:, None] + torch.arange(1, 3, device=self.device)).flatten()
+            self._tar_contact_forces = self.physics.ball_contact_forces
+            return
 
         self._tar_actor_ids = num_actors * np.arange(self.num_envs)
         self._tar_actor_ids = np.expand_dims(self._tar_actor_ids, axis=-1)
@@ -331,19 +336,16 @@ class HumanoidBallPos_1(humanoid_amp_task.HumanoidAMPTask):
         self._far_flag[env_ids] = 0
 
         if GOAL_TEST:
-            self._min_angle[env_ids] = torch.ones_like(self._target_states[..., 0, 0]) * 180
-            self._min_speed_diff[env_ids] = torch.ones_like(self._target_states[..., 0, 0]) * 100
+            self._min_angle[env_ids] = 180
+            self._min_speed_diff[env_ids] = 100
 
         return
 
     def _reset_env_tensors(self, env_ids):
         super()._reset_env_tensors(env_ids)
 
-        env_ids_int32 = self._tar_actor_ids[env_ids]
-        self.gym.set_actor_root_state_tensor_indexed(self.sim, gymtorch.unwrap_tensor(self._root_states),
-                                                     gymtorch.unwrap_tensor(self._tar_actor_ids), len(self._tar_actor_ids))
-        
-        return
+        self._write_actor_roots(self._tar_actor_ids[env_ids])
+
 
     def _compute_task_obs(self, env_ids=None):
         if env_ids is None:

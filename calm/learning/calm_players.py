@@ -5,7 +5,7 @@ from . import gamepad
 
 import torch
 
-from isaacgym.torch_utils import *
+from utils.rotations import *
 from rl_games.algos_torch import players
 
 from learning import amp_players

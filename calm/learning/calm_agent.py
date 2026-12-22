@@ -31,7 +31,7 @@ from learning import amp_agent
 import torch
 
 import numpy as np
-from isaacgym.torch_utils import *
+from utils.rotations import *
 from rl_games.algos_torch import torch_ext
 from rl_games.common import a2c_common
 
