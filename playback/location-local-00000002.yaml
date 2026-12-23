@@ -1,0 +1,10 @@
+humanoid: ../calm/data/cfg/humanoid_sword_shield_location.yaml
+motion: ../calm/data/motions/reallusion_sword_shield/RL_Avatar_Idle_Ready_Motion.npy
+llc_config: ../calm/data/cfg/train/rlg/calm_humanoid.yaml
+llc_checkpoint: checkpoints/llc_00000050.pth
+hlc_config: ../calm/data/cfg/train/rlg/hrl_humanoid.yaml
+hlc_checkpoint: checkpoints/hlc_location_00000002.pth
+motion_id: 0
+motion_time: 0.0
+task: location
+target_position: [2.5, 0.0]

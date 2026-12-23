@@ -1,0 +1,18 @@
+backend: ovphysx
+device: cuda:0
+visualizer: headless
+physics_dt: 0.008333333333333333
+decimation: 4
+gravity: [0.0, 0.0, -9.81]
+
+physics_scene:
+  solver_type: TGS
+  bounce_threshold_velocity: 0.2
+
+gpu_buffers:
+  gpu_max_rigid_contact_count: 8388608
+  gpu_max_rigid_patch_count: 163840
+  gpu_found_lost_pairs_capacity: 2097152
+  gpu_found_lost_aggregate_pairs_capacity: 33554432
+  gpu_total_aggregate_pairs_capacity: 2097152
+  gpu_collision_stack_size: 67108864

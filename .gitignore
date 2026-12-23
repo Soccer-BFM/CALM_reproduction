@@ -1,0 +1,29 @@
+.venv*/
+venv/
+playback/.deps/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.DS_Store
+.env
+.env.*
+*.tmp
+*.partial
+
+# Local training, transfer and playback outputs
+runs/
+wandb/
+playback/**/*.npz
+events.out.tfevents.*
+
+# Restore the original motion payloads from the pinned CALM checkout.
+# Keep motion manifests and the upstream data notice.
+/calm/data/motions/**/*.npy
+/calm/data/motions/**/*.npz
+/calm/data/motions/**/*.fbx
+/calm/poselib/data/*.fbx
+/datasets/**/*.npy
+/datasets/**/*.npz
+/datasets/**/*.h5
+/datasets/**/*.hdf5

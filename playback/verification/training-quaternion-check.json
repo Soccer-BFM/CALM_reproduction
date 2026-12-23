@@ -1,0 +1,21 @@
+{
+  "frames": 27,
+  "bodies": 17,
+  "max_root_angle_deg": 0.034132747009633396,
+  "max_body_angle_deg": 0.07033834429395472,
+  "max_body_position_error_mm": 0.6010787198450667,
+  "max_quaternion_norm_error": 3.331899642944336e-05,
+  "wrong_component_order_median_body_error_deg": 154.26520320946537,
+  "training_dataset": "calm/data/motions/reallusion_sword_shield/dataset_reallusion_sword_shield.yaml",
+  "available_clips": 87,
+  "distinct_reference_clips": 18,
+  "reset_slots": 64,
+  "policy_observations_finite": true,
+  "amp_observations_finite": true,
+  "epoch_50_closed_loop": {
+    "steps": 30,
+    "bodies": 17,
+    "all_saved_arrays_finite": true,
+    "max_quaternion_norm_error": 1.1920928955078125e-07
+  }
+}

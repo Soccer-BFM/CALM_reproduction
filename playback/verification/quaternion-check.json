@@ -1,0 +1,9 @@
+{
+  "frames": 49,
+  "bodies": 17,
+  "max_root_angle_deg": 2.2179016177816874e-05,
+  "max_body_angle_deg": 0.05908790368145462,
+  "max_body_position_error_mm": 0.7586485863565693,
+  "max_quaternion_norm_error": 3.981590270996094e-05,
+  "wrong_component_order_median_body_error_deg": 162.28617715209094
+}

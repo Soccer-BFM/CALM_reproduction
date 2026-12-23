@@ -1,0 +1,893 @@
+{
+  "frames": 435,
+  "bodies": 17,
+  "max_root_angle_deg": 0.05494601396201569,
+  "max_body_angle_deg": 0.11022833639965729,
+  "max_body_position_error_mm": 1.301390709260221,
+  "max_quaternion_norm_error": 4.309415817260742e-05,
+  "wrong_component_order_median_body_error_deg": 154.3240943880768,
+  "dataset": "calm/data/motions/reallusion_sword_shield/dataset_reallusion_sword_shield.yaml",
+  "tested_clips": 87,
+  "sampled_fractions": [
+    0.0,
+    0.17,
+    0.43,
+    0.75,
+    1.0
+  ],
+  "max_root_angle_deg_clip": "RL_Avatar_WalkRight01_Motion.npy",
+  "max_body_angle_deg_clip": "RL_Avatar_Shield_BlockCrouch_Motion.npy",
+  "max_body_position_error_mm_clip": "RL_Avatar_WalkRight01_Motion.npy",
+  "per_clip": [
+    {
+      "clip": "RL_Avatar_Atk_2xCombo01_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 2.4221161570587978e-05,
+      "max_body_angle_deg": 0.020783573005322718,
+      "max_body_position_error_mm": 0.28140172999261226,
+      "max_quaternion_norm_error": 7.808208465576172e-06,
+      "wrong_component_order_median_body_error_deg": 143.1570355034191
+    },
+    {
+      "clip": "RL_Avatar_Atk_2xCombo02_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.04480891246890786,
+      "max_body_angle_deg": 0.04482711041082974,
+      "max_body_position_error_mm": 0.43682864496653523,
+      "max_quaternion_norm_error": 2.0563602447509766e-05,
+      "wrong_component_order_median_body_error_deg": 154.35214924844914
+    },
+    {
+      "clip": "RL_Avatar_Atk_2xCombo03_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 1.1957859817505786e-05,
+      "max_body_angle_deg": 0.0019173294439011066,
+      "max_body_position_error_mm": 0.015291474857807288,
+      "max_quaternion_norm_error": 3.0875205993652344e-05,
+      "wrong_component_order_median_body_error_deg": 159.72813884669793
+    },
+    {
+      "clip": "RL_Avatar_Atk_2xCombo04_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 1.879941567341736e-05,
+      "max_body_angle_deg": 0.059719929015389646,
+      "max_body_position_error_mm": 0.8020924370443002,
+      "max_quaternion_norm_error": 1.7404556274414062e-05,
+      "wrong_component_order_median_body_error_deg": 156.87363456278447
+    },
+    {
+      "clip": "RL_Avatar_Atk_2xCombo05_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.03890745184819235,
+      "max_body_angle_deg": 0.04228721737622573,
+      "max_body_position_error_mm": 0.3989543740967459,
+      "max_quaternion_norm_error": 2.1576881408691406e-05,
+      "wrong_component_order_median_body_error_deg": 158.05426259913142
+    },
+    {
+      "clip": "RL_Avatar_Atk_3xCombo01_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.03890976364507465,
+      "max_body_angle_deg": 0.04103076471058604,
+      "max_body_position_error_mm": 0.3951455118755392,
+      "max_quaternion_norm_error": 3.6597251892089844e-05,
+      "wrong_component_order_median_body_error_deg": 157.65972356769774
+    },
+    {
+      "clip": "RL_Avatar_Atk_3xCombo02_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 3.1397577133475556e-05,
+      "max_body_angle_deg": 0.07089537344294283,
+      "max_body_position_error_mm": 0.8139406909694994,
+      "max_quaternion_norm_error": 1.8298625946044922e-05,
+      "wrong_component_order_median_body_error_deg": 161.53521622916384
+    },
+    {
+      "clip": "RL_Avatar_Atk_3xCombo03_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.03701903303678697,
+      "max_body_angle_deg": 0.07627688127150913,
+      "max_body_position_error_mm": 0.6516783529920807,
+      "max_quaternion_norm_error": 3.55839729309082e-05,
+      "wrong_component_order_median_body_error_deg": 154.61213231362777
+    },
+    {
+      "clip": "RL_Avatar_Atk_3xCombo04_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 2.8441218853770678e-05,
+      "max_body_angle_deg": 0.03937134181709577,
+      "max_body_position_error_mm": 0.014713319233255692,
+      "max_quaternion_norm_error": 3.814697265625e-06,
+      "wrong_component_order_median_body_error_deg": 155.03758482795425
+    },
+    {
+      "clip": "RL_Avatar_Atk_3xCombo05_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 6.355774327194704e-06,
+      "max_body_angle_deg": 0.05752990909906344,
+      "max_body_position_error_mm": 0.2603726847155906,
+      "max_quaternion_norm_error": 4.309415817260742e-05,
+      "wrong_component_order_median_body_error_deg": 150.844836403677
+    },
+    {
+      "clip": "RL_Avatar_Atk_3xCombo06_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 4.8016784106433566e-05,
+      "max_body_angle_deg": 0.060464486773668794,
+      "max_body_position_error_mm": 0.7334035309513568,
+      "max_quaternion_norm_error": 3.49879264831543e-05,
+      "wrong_component_order_median_body_error_deg": 151.4462061464934
+    },
+    {
+      "clip": "RL_Avatar_Atk_3xCombo07_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 2.142947568243467e-05,
+      "max_body_angle_deg": 0.0021170006970179164,
+      "max_body_position_error_mm": 0.02343992944459116,
+      "max_quaternion_norm_error": 1.7583370208740234e-05,
+      "wrong_component_order_median_body_error_deg": 161.50715053217297
+    },
+    {
+      "clip": "RL_Avatar_Atk_4xCombo01_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 6.037743247517821e-06,
+      "max_body_angle_deg": 0.04666207749063232,
+      "max_body_position_error_mm": 0.40522587793208176,
+      "max_quaternion_norm_error": 2.372264862060547e-05,
+      "wrong_component_order_median_body_error_deg": 161.0798788667838
+    },
+    {
+      "clip": "RL_Avatar_Atk_4xCombo02_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 6.708958604267159e-05,
+      "max_body_angle_deg": 0.07765692883518,
+      "max_body_position_error_mm": 0.8492755807654737,
+      "max_quaternion_norm_error": 3.039836883544922e-06,
+      "wrong_component_order_median_body_error_deg": 157.6731785319362
+    },
+    {
+      "clip": "RL_Avatar_Atk_4xCombo03_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 2.3499420988639223e-05,
+      "max_body_angle_deg": 0.06731441072427617,
+      "max_body_position_error_mm": 0.7890503634051953,
+      "max_quaternion_norm_error": 1.9669532775878906e-05,
+      "wrong_component_order_median_body_error_deg": 155.87694456387302
+    },
+    {
+      "clip": "RL_Avatar_Atk_SlashDown_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 4.419085014353266e-06,
+      "max_body_angle_deg": 0.052561133570039116,
+      "max_body_position_error_mm": 0.37686701603364775,
+      "max_quaternion_norm_error": 3.045797348022461e-05,
+      "wrong_component_order_median_body_error_deg": 154.23521795283673
+    },
+    {
+      "clip": "RL_Avatar_Atk_SlashLeft_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 5.741745069104138e-06,
+      "max_body_angle_deg": 0.048539644911079725,
+      "max_body_position_error_mm": 0.41718272922657296,
+      "max_quaternion_norm_error": 2.3245811462402344e-05,
+      "wrong_component_order_median_body_error_deg": 154.22647809987126
+    },
+    {
+      "clip": "RL_Avatar_Atk_SlashRight_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 1.0647722141825552e-05,
+      "max_body_angle_deg": 0.06605873591214374,
+      "max_body_position_error_mm": 0.3192565208499103,
+      "max_quaternion_norm_error": 5.9604644775390625e-06,
+      "wrong_component_order_median_body_error_deg": 160.59652262129316
+    },
+    {
+      "clip": "RL_Avatar_Atk_SlashUp_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.016599304100054158,
+      "max_body_angle_deg": 0.075339392555625,
+      "max_body_position_error_mm": 0.2250266778862451,
+      "max_quaternion_norm_error": 1.1801719665527344e-05,
+      "wrong_component_order_median_body_error_deg": 155.80845960440152
+    },
+    {
+      "clip": "RL_Avatar_Atk_Spin_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 1.3934303681257454e-05,
+      "max_body_angle_deg": 0.019110211365816168,
+      "max_body_position_error_mm": 0.2213676482698933,
+      "max_quaternion_norm_error": 1.1026859283447266e-05,
+      "wrong_component_order_median_body_error_deg": 153.3881380387351
+    },
+    {
+      "clip": "RL_Avatar_Atk_Stab_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.01980533843845823,
+      "max_body_angle_deg": 0.0543774365242895,
+      "max_body_position_error_mm": 0.4258086527047626,
+      "max_quaternion_norm_error": 3.933906555175781e-06,
+      "wrong_component_order_median_body_error_deg": 157.671765980913
+    },
+    {
+      "clip": "RL_Avatar_Counter_Atk01_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 2.5410065706894037e-06,
+      "max_body_angle_deg": 0.057028223324230305,
+      "max_body_position_error_mm": 0.40797250604990154,
+      "max_quaternion_norm_error": 5.185604095458984e-06,
+      "wrong_component_order_median_body_error_deg": 138.6596957675478
+    },
+    {
+      "clip": "RL_Avatar_Counter_Atk02_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 4.776337641280163e-06,
+      "max_body_angle_deg": 0.001395113062476917,
+      "max_body_position_error_mm": 0.01847552876065252,
+      "max_quaternion_norm_error": 3.7550926208496094e-05,
+      "wrong_component_order_median_body_error_deg": 156.41196986562335
+    },
+    {
+      "clip": "RL_Avatar_Counter_Atk03_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 2.1008845144247917e-06,
+      "max_body_angle_deg": 0.052568652341529166,
+      "max_body_position_error_mm": 0.3758841606333193,
+      "max_quaternion_norm_error": 1.3172626495361328e-05,
+      "wrong_component_order_median_body_error_deg": 157.67495056625594
+    },
+    {
+      "clip": "RL_Avatar_Counter_Atk04_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 3.1238090953050336e-06,
+      "max_body_angle_deg": 0.08079559276632531,
+      "max_body_position_error_mm": 0.6714729498204932,
+      "max_quaternion_norm_error": 2.2113323211669922e-05,
+      "wrong_component_order_median_body_error_deg": 157.67874892437544
+    },
+    {
+      "clip": "RL_Avatar_Kill_2xCombo01_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 6.674412974634894e-06,
+      "max_body_angle_deg": 0.008371568123701299,
+      "max_body_position_error_mm": 0.12308696008397885,
+      "max_quaternion_norm_error": 2.2411346435546875e-05,
+      "wrong_component_order_median_body_error_deg": 158.6720946503942
+    },
+    {
+      "clip": "RL_Avatar_Kill_2xCombo02_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 5.1825650604186325e-06,
+      "max_body_angle_deg": 0.03981324752645011,
+      "max_body_position_error_mm": 0.2844396922025059,
+      "max_quaternion_norm_error": 1.2755393981933594e-05,
+      "wrong_component_order_median_body_error_deg": 157.58299558444946
+    },
+    {
+      "clip": "RL_Avatar_Kill_3xCombo01_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 2.491791059473834e-05,
+      "max_body_angle_deg": 0.001592618261694273,
+      "max_body_position_error_mm": 0.0313185357048793,
+      "max_quaternion_norm_error": 3.1054019927978516e-05,
+      "wrong_component_order_median_body_error_deg": 137.23554914515825
+    },
+    {
+      "clip": "RL_Avatar_Kill_3xCombo02_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.051216541254567205,
+      "max_body_angle_deg": 0.09354159976179181,
+      "max_body_position_error_mm": 0.897918462766302,
+      "max_quaternion_norm_error": 1.1920928955078125e-05,
+      "wrong_component_order_median_body_error_deg": 154.27851937450967
+    },
+    {
+      "clip": "RL_Avatar_Kill_4xCombo01_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 2.1453397746950704e-05,
+      "max_body_angle_deg": 0.030669565979607166,
+      "max_body_position_error_mm": 0.21952863387224467,
+      "max_quaternion_norm_error": 3.635883331298828e-06,
+      "wrong_component_order_median_body_error_deg": 156.10978270953342
+    },
+    {
+      "clip": "RL_Avatar_Atk_Jump_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 4.379935091986324e-06,
+      "max_body_angle_deg": 0.04892326929229088,
+      "max_body_position_error_mm": 0.5397299934339664,
+      "max_quaternion_norm_error": 2.4259090423583984e-05,
+      "wrong_component_order_median_body_error_deg": 162.83998350621016
+    },
+    {
+      "clip": "RL_Avatar_Atk_Kick_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 7.355773805055924e-06,
+      "max_body_angle_deg": 0.05215048275562708,
+      "max_body_position_error_mm": 0.3558067406673236,
+      "max_quaternion_norm_error": 8.106231689453125e-06,
+      "wrong_component_order_median_body_error_deg": 162.85494650711837
+    },
+    {
+      "clip": "RL_Avatar_Atk_ShieldCharge_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.013022885428965725,
+      "max_body_angle_deg": 0.06223362974596467,
+      "max_body_position_error_mm": 0.34901915079911505,
+      "max_quaternion_norm_error": 5.7220458984375e-06,
+      "wrong_component_order_median_body_error_deg": 161.07435791513117
+    },
+    {
+      "clip": "RL_Avatar_Atk_ShieldSwipe01_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 2.268483817175446e-05,
+      "max_body_angle_deg": 0.08964034176264407,
+      "max_body_position_error_mm": 0.9924798467608913,
+      "max_quaternion_norm_error": 1.1086463928222656e-05,
+      "wrong_component_order_median_body_error_deg": 154.30203436621858
+    },
+    {
+      "clip": "RL_Avatar_Atk_ShieldSwipe02_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.019886535898479343,
+      "max_body_angle_deg": 0.08027839703091716,
+      "max_body_position_error_mm": 0.8405446129770667,
+      "max_quaternion_norm_error": 2.5928020477294922e-05,
+      "wrong_component_order_median_body_error_deg": 154.18285428279276
+    },
+    {
+      "clip": "RL_Avatar_Counter_Atk05_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 1.4538729238513232e-05,
+      "max_body_angle_deg": 0.06191165093078305,
+      "max_body_position_error_mm": 0.7608328107497133,
+      "max_quaternion_norm_error": 1.3947486877441406e-05,
+      "wrong_component_order_median_body_error_deg": 155.5026694280695
+    },
+    {
+      "clip": "RL_Avatar_Standoff_Feint_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 2.6499163451508396e-05,
+      "max_body_angle_deg": 0.08808668879621764,
+      "max_body_position_error_mm": 1.0860267371906722,
+      "max_quaternion_norm_error": 3.904104232788086e-05,
+      "wrong_component_order_median_body_error_deg": 156.04310069210868
+    },
+    {
+      "clip": "RL_Avatar_Dodge_Backward_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.030204919971587647,
+      "max_body_angle_deg": 0.0769059211156336,
+      "max_body_position_error_mm": 0.7921169759300671,
+      "max_quaternion_norm_error": 8.821487426757812e-06,
+      "wrong_component_order_median_body_error_deg": 162.9229087860773
+    },
+    {
+      "clip": "RL_Avatar_RunBackward_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 1.8544434194552353e-05,
+      "max_body_angle_deg": 0.02730174731283782,
+      "max_body_position_error_mm": 0.3672703365710578,
+      "max_quaternion_norm_error": 1.6033649444580078e-05,
+      "wrong_component_order_median_body_error_deg": 154.2428739181233
+    },
+    {
+      "clip": "RL_Avatar_WalkBackward01_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.039637516850307516,
+      "max_body_angle_deg": 0.03967610534753168,
+      "max_body_position_error_mm": 0.5740385498390089,
+      "max_quaternion_norm_error": 8.761882781982422e-06,
+      "wrong_component_order_median_body_error_deg": 147.74058237207797
+    },
+    {
+      "clip": "RL_Avatar_WalkBackward02_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 1.4447804860634584e-05,
+      "max_body_angle_deg": 0.04879889117025147,
+      "max_body_position_error_mm": 0.3193187894045657,
+      "max_quaternion_norm_error": 2.5928020477294922e-05,
+      "wrong_component_order_median_body_error_deg": 126.27464444285812
+    },
+    {
+      "clip": "RL_Avatar_Dodgle_Left_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 4.56160820247847e-06,
+      "max_body_angle_deg": 0.002767105639858702,
+      "max_body_position_error_mm": 0.01861455425947019,
+      "max_quaternion_norm_error": 1.8537044525146484e-05,
+      "wrong_component_order_median_body_error_deg": 158.9220695966542
+    },
+    {
+      "clip": "RL_Avatar_RunLeft_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.023131224457280018,
+      "max_body_angle_deg": 0.07601819468530947,
+      "max_body_position_error_mm": 0.5044209999307699,
+      "max_quaternion_norm_error": 1.704692840576172e-05,
+      "wrong_component_order_median_body_error_deg": 156.7115028683539
+    },
+    {
+      "clip": "RL_Avatar_WalkLeft01_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.02475368444486543,
+      "max_body_angle_deg": 0.06311619438243692,
+      "max_body_position_error_mm": 0.5427536218834892,
+      "max_quaternion_norm_error": 5.602836608886719e-06,
+      "wrong_component_order_median_body_error_deg": 149.59580856070022
+    },
+    {
+      "clip": "RL_Avatar_WalkLeft02_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.03180320806201143,
+      "max_body_angle_deg": 0.06701805168260311,
+      "max_body_position_error_mm": 0.740147343017155,
+      "max_quaternion_norm_error": 3.457069396972656e-05,
+      "wrong_component_order_median_body_error_deg": 128.85565132428115
+    },
+    {
+      "clip": "RL_Avatar_Dodgle_Right_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 3.3719460340894752e-06,
+      "max_body_angle_deg": 0.0481182140026354,
+      "max_body_position_error_mm": 0.6462888327702131,
+      "max_quaternion_norm_error": 1.5676021575927734e-05,
+      "wrong_component_order_median_body_error_deg": 157.66715020825973
+    },
+    {
+      "clip": "RL_Avatar_RunRight_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 7.882900597808682e-06,
+      "max_body_angle_deg": 0.039080214882275886,
+      "max_body_position_error_mm": 0.2906642630788686,
+      "max_quaternion_norm_error": 1.3947486877441406e-05,
+      "wrong_component_order_median_body_error_deg": 152.04218297443177
+    },
+    {
+      "clip": "RL_Avatar_WalkRight01_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.05494601396201569,
+      "max_body_angle_deg": 0.0940407210510319,
+      "max_body_position_error_mm": 1.301390709260221,
+      "max_quaternion_norm_error": 5.781650543212891e-06,
+      "wrong_component_order_median_body_error_deg": 149.23111473508789
+    },
+    {
+      "clip": "RL_Avatar_WalkRight02_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.021411297683104593,
+      "max_body_angle_deg": 0.06703199997992837,
+      "max_body_position_error_mm": 0.7177388514364416,
+      "max_quaternion_norm_error": 3.147125244140625e-05,
+      "wrong_component_order_median_body_error_deg": 125.89899883114182
+    },
+    {
+      "clip": "RL_Avatar_RunForward_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 3.2848552497212353e-06,
+      "max_body_angle_deg": 0.03721578541902962,
+      "max_body_position_error_mm": 0.3478191480264851,
+      "max_quaternion_norm_error": 3.826618194580078e-05,
+      "wrong_component_order_median_body_error_deg": 158.51456093623048
+    },
+    {
+      "clip": "RL_Avatar_WalkForward01_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.03965598519698384,
+      "max_body_angle_deg": 0.06709334441092715,
+      "max_body_position_error_mm": 0.43379434439432984,
+      "max_quaternion_norm_error": 5.602836608886719e-06,
+      "wrong_component_order_median_body_error_deg": 153.91990734337716
+    },
+    {
+      "clip": "RL_Avatar_WalkForward02_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.015086736671166941,
+      "max_body_angle_deg": 0.07530926265461876,
+      "max_body_position_error_mm": 0.5560771853003036,
+      "max_quaternion_norm_error": 2.2470951080322266e-05,
+      "wrong_component_order_median_body_error_deg": 125.83243680289645
+    },
+    {
+      "clip": "RL_Avatar_Standoff_Circle_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 1.0106422820178387e-05,
+      "max_body_angle_deg": 0.05729801177516506,
+      "max_body_position_error_mm": 0.35691250852864675,
+      "max_quaternion_norm_error": 2.6464462280273438e-05,
+      "wrong_component_order_median_body_error_deg": 143.5906308007434
+    },
+    {
+      "clip": "RL_Avatar_TurnLeft90_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 5.19339605254159e-06,
+      "max_body_angle_deg": 0.057461930161430017,
+      "max_body_position_error_mm": 0.4904964697753675,
+      "max_quaternion_norm_error": 1.0073184967041016e-05,
+      "wrong_component_order_median_body_error_deg": 162.59094501429888
+    },
+    {
+      "clip": "RL_Avatar_TurnLeft180_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.04861040793189468,
+      "max_body_angle_deg": 0.07140899509665093,
+      "max_body_position_error_mm": 0.6465613034507767,
+      "max_quaternion_norm_error": 2.6226043701171875e-06,
+      "wrong_component_order_median_body_error_deg": 152.07652058698457
+    },
+    {
+      "clip": "RL_Avatar_TurnRight90_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 5.198836260384666e-06,
+      "max_body_angle_deg": 0.04083173203944206,
+      "max_body_position_error_mm": 0.3146111146847063,
+      "max_quaternion_norm_error": 2.0265579223632812e-05,
+      "wrong_component_order_median_body_error_deg": 138.10227672717926
+    },
+    {
+      "clip": "RL_Avatar_TurnRight180_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.03429126527314586,
+      "max_body_angle_deg": 0.06616532195636458,
+      "max_body_position_error_mm": 0.8486373970710799,
+      "max_quaternion_norm_error": 5.364418029785156e-07,
+      "wrong_component_order_median_body_error_deg": 151.30577723476006
+    },
+    {
+      "clip": "RL_Avatar_Fall_Backward_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.02140581439784025,
+      "max_body_angle_deg": 0.0648198625127648,
+      "max_body_position_error_mm": 0.3846549251413135,
+      "max_quaternion_norm_error": 2.384185791015625e-05,
+      "wrong_component_order_median_body_error_deg": 162.40339755071952
+    },
+    {
+      "clip": "RL_Avatar_Fall_Left_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 2.1366057962500076e-05,
+      "max_body_angle_deg": 0.03916212663900122,
+      "max_body_position_error_mm": 0.4773136494971485,
+      "max_quaternion_norm_error": 2.205371856689453e-05,
+      "wrong_component_order_median_body_error_deg": 164.9095032027593
+    },
+    {
+      "clip": "RL_Avatar_Fall_Right_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.007903469348970328,
+      "max_body_angle_deg": 0.055202358551635196,
+      "max_body_position_error_mm": 0.3074251596274179,
+      "max_quaternion_norm_error": 4.0411949157714844e-05,
+      "wrong_component_order_median_body_error_deg": 154.21553451609336
+    },
+    {
+      "clip": "RL_Avatar_Fall_SpinLeft_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.019707239807049567,
+      "max_body_angle_deg": 0.053771184613365976,
+      "max_body_position_error_mm": 0.3825028250676177,
+      "max_quaternion_norm_error": 3.7550926208496094e-06,
+      "wrong_component_order_median_body_error_deg": 158.18061397444413
+    },
+    {
+      "clip": "RL_Avatar_Fall_SpinRight_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 1.803547988702925e-05,
+      "max_body_angle_deg": 0.05109501053410383,
+      "max_body_position_error_mm": 0.3926767242317801,
+      "max_quaternion_norm_error": 2.9087066650390625e-05,
+      "wrong_component_order_median_body_error_deg": 158.44155383489672
+    },
+    {
+      "clip": "RL_Avatar_Idle_Alert(0)_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 6.903066689176763e-06,
+      "max_body_angle_deg": 0.043723876320546744,
+      "max_body_position_error_mm": 0.1902484814530149,
+      "max_quaternion_norm_error": 2.4437904357910156e-06,
+      "wrong_component_order_median_body_error_deg": 125.84539143258488
+    },
+    {
+      "clip": "RL_Avatar_Idle_Alert_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 6.903066689176763e-06,
+      "max_body_angle_deg": 0.043723876320546744,
+      "max_body_position_error_mm": 0.1900770591695043,
+      "max_quaternion_norm_error": 2.4437904357910156e-06,
+      "wrong_component_order_median_body_error_deg": 125.84539143258488
+    },
+    {
+      "clip": "RL_Avatar_Idle_Battle(0)_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 5.442528347308477e-06,
+      "max_body_angle_deg": 0.03782355321114125,
+      "max_body_position_error_mm": 0.18291865098313348,
+      "max_quaternion_norm_error": 1.1444091796875e-05,
+      "wrong_component_order_median_body_error_deg": 146.50827560038758
+    },
+    {
+      "clip": "RL_Avatar_Idle_Battle_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 5.442528347308477e-06,
+      "max_body_angle_deg": 0.03782355321114125,
+      "max_body_position_error_mm": 0.18291865098313348,
+      "max_quaternion_norm_error": 1.1444091796875e-05,
+      "wrong_component_order_median_body_error_deg": 146.50827560038758
+    },
+    {
+      "clip": "RL_Avatar_Idle_Ready(0)_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.030641380670546274,
+      "max_body_angle_deg": 0.07840140557628944,
+      "max_body_position_error_mm": 1.1254969842611842,
+      "max_quaternion_norm_error": 1.1920928955078125e-07,
+      "wrong_component_order_median_body_error_deg": 158.21432908536684
+    },
+    {
+      "clip": "RL_Avatar_Idle_Ready_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.030641380670546274,
+      "max_body_angle_deg": 0.07840140557628944,
+      "max_body_position_error_mm": 1.1254356649684163,
+      "max_quaternion_norm_error": 1.1920928955078125e-07,
+      "wrong_component_order_median_body_error_deg": 158.21432908536684
+    },
+    {
+      "clip": "RL_Avatar_Standoff_Swing_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.03839242492886568,
+      "max_body_angle_deg": 0.05420244439012611,
+      "max_body_position_error_mm": 0.690408170022251,
+      "max_quaternion_norm_error": 1.4066696166992188e-05,
+      "wrong_component_order_median_body_error_deg": 162.91725502459772
+    },
+    {
+      "clip": "RL_Avatar_Taunt_PoundChest_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 4.628086338957167e-06,
+      "max_body_angle_deg": 0.08490097664080243,
+      "max_body_position_error_mm": 0.7637055846600529,
+      "max_quaternion_norm_error": 5.4836273193359375e-06,
+      "wrong_component_order_median_body_error_deg": 163.62079721575944
+    },
+    {
+      "clip": "RL_Avatar_Taunt_Roar_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 3.5594266193252486e-06,
+      "max_body_angle_deg": 0.055969619968262975,
+      "max_body_position_error_mm": 0.4804162044127152,
+      "max_quaternion_norm_error": 6.079673767089844e-06,
+      "wrong_component_order_median_body_error_deg": 157.3264972079367
+    },
+    {
+      "clip": "RL_Avatar_Taunt_ShieldKnock_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 2.411809124616007e-06,
+      "max_body_angle_deg": 0.060378895566090385,
+      "max_body_position_error_mm": 0.3191936139963279,
+      "max_quaternion_norm_error": 4.112720489501953e-06,
+      "wrong_component_order_median_body_error_deg": 144.17994098189166
+    },
+    {
+      "clip": "RL_Avatar_Shield_BlockBackward_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.030812848398413226,
+      "max_body_angle_deg": 0.07836469827450707,
+      "max_body_position_error_mm": 1.1248150540618223,
+      "max_quaternion_norm_error": 1.519918441772461e-05,
+      "wrong_component_order_median_body_error_deg": 158.76307866604583
+    },
+    {
+      "clip": "RL_Avatar_Shield_BlockCrouch_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 7.109602892689871e-06,
+      "max_body_angle_deg": 0.11022833639965729,
+      "max_body_position_error_mm": 1.100575843599606,
+      "max_quaternion_norm_error": 2.205371856689453e-06,
+      "wrong_component_order_median_body_error_deg": 154.2166872635712
+    },
+    {
+      "clip": "RL_Avatar_Shield_BlockDown_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 8.052084759114448e-06,
+      "max_body_angle_deg": 0.046191377864273256,
+      "max_body_position_error_mm": 0.20789838742403638,
+      "max_quaternion_norm_error": 2.4080276489257812e-05,
+      "wrong_component_order_median_body_error_deg": 140.17627528232654
+    },
+    {
+      "clip": "RL_Avatar_Shield_BlockLeft_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.030815406755933562,
+      "max_body_angle_deg": 0.07839333890500914,
+      "max_body_position_error_mm": 1.1258490711087388,
+      "max_quaternion_norm_error": 1.9788742065429688e-05,
+      "wrong_component_order_median_body_error_deg": 145.7012835647223
+    },
+    {
+      "clip": "RL_Avatar_Shield_BlockRight_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.030816057603806707,
+      "max_body_angle_deg": 0.07842927334404019,
+      "max_body_position_error_mm": 1.1260872909675885,
+      "max_quaternion_norm_error": 4.076957702636719e-05,
+      "wrong_component_order_median_body_error_deg": 154.22609467099096
+    },
+    {
+      "clip": "RL_Avatar_Shield_BlockUp_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 2.3021578039431226e-06,
+      "max_body_angle_deg": 0.051141815099982446,
+      "max_body_position_error_mm": 0.43267494921733163,
+      "max_quaternion_norm_error": 2.6166439056396484e-05,
+      "wrong_component_order_median_body_error_deg": 157.67635010610897
+    },
+    {
+      "clip": "RL_Avatar_Sword_ParryBackward01_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 7.272209673694681e-06,
+      "max_body_angle_deg": 0.08746256668977534,
+      "max_body_position_error_mm": 0.9256311404197518,
+      "max_quaternion_norm_error": 6.258487701416016e-06,
+      "wrong_component_order_median_body_error_deg": 162.0438492334704
+    },
+    {
+      "clip": "RL_Avatar_Sword_ParryBackward02_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.04247992591684654,
+      "max_body_angle_deg": 0.0840809970239809,
+      "max_body_position_error_mm": 0.4226673007282638,
+      "max_quaternion_norm_error": 6.318092346191406e-06,
+      "wrong_component_order_median_body_error_deg": 157.18744443924598
+    },
+    {
+      "clip": "RL_Avatar_Sword_ParryBackward03_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.03344313200796235,
+      "max_body_angle_deg": 0.0629117942485556,
+      "max_body_position_error_mm": 0.6015209252121536,
+      "max_quaternion_norm_error": 3.4570693969726562e-06,
+      "wrong_component_order_median_body_error_deg": 154.21711787909376
+    },
+    {
+      "clip": "RL_Avatar_Sword_ParryBackward04_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.019896589598369162,
+      "max_body_angle_deg": 0.06471874909455277,
+      "max_body_position_error_mm": 0.6864812839885704,
+      "max_quaternion_norm_error": 1.0669231414794922e-05,
+      "wrong_component_order_median_body_error_deg": 161.60942904944568
+    },
+    {
+      "clip": "RL_Avatar_Sword_ParryCrouch_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.0326576724493921,
+      "max_body_angle_deg": 0.07900903967797342,
+      "max_body_position_error_mm": 0.8053090180861315,
+      "max_quaternion_norm_error": 2.86102294921875e-06,
+      "wrong_component_order_median_body_error_deg": 158.8484905897663
+    },
+    {
+      "clip": "RL_Avatar_Sword_ParryDown_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.053888618969488024,
+      "max_body_angle_deg": 0.09946919674076377,
+      "max_body_position_error_mm": 1.1008140331215235,
+      "max_quaternion_norm_error": 4.231929779052734e-06,
+      "wrong_component_order_median_body_error_deg": 157.36843284353995
+    },
+    {
+      "clip": "RL_Avatar_Sword_ParryLeft_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.030983840234263014,
+      "max_body_angle_deg": 0.054567879076037475,
+      "max_body_position_error_mm": 0.2911976087132319,
+      "max_quaternion_norm_error": 6.9141387939453125e-06,
+      "wrong_component_order_median_body_error_deg": 164.52755917450966
+    },
+    {
+      "clip": "RL_Avatar_Sword_ParryRight_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 0.015432482030524696,
+      "max_body_angle_deg": 0.05079544465893027,
+      "max_body_position_error_mm": 0.47183158894100996,
+      "max_quaternion_norm_error": 1.2636184692382812e-05,
+      "wrong_component_order_median_body_error_deg": 155.59040062581695
+    },
+    {
+      "clip": "RL_Avatar_Sword_ParryUp_Motion.npy",
+      "frames": 5,
+      "bodies": 17,
+      "max_root_angle_deg": 3.996746046897668e-06,
+      "max_body_angle_deg": 0.04955906819730792,
+      "max_body_position_error_mm": 0.440518230451067,
+      "max_quaternion_norm_error": 4.410743713378906e-06,
+      "wrong_component_order_median_body_error_deg": 155.5913196883186
+    }
+  ]
+}

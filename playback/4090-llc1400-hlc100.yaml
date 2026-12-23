@@ -1,0 +1,10 @@
+humanoid: ../calm/data/cfg/humanoid_calm_sword_shield_getup.yaml
+motion: ../calm/data/motions/reallusion_sword_shield/dataset_reallusion_sword_shield_fsm_movements.yaml
+llc_config: ../calm/data/cfg/train/rlg/calm_humanoid.yaml
+llc_checkpoint: checkpoints/llc_guard_4090_00001400.pth
+hlc_config: ../calm/data/cfg/train/rlg/hrl_humanoid_style_control.yaml
+hlc_checkpoint: checkpoints/hlc_llc1400_4090_00000100.pth
+motion_id: 1
+motion_time: 0.0
+heading_deg: 0.0
+style: 1
